@@ -4,11 +4,12 @@ export const BOOK_CONFIG = {
   title: 'શિપમેન્ટ SOP માર્ગદર્શિકા',
   subtitle: 'સ્ટોર ટ્રાન્સફર, ડિલિવરી અને સ્ટોક સુરક્ષા માટે સરળ, ચિત્રાત્મક અને ઇન્ટરેક્ટિવ 3D ગુજરાતી પુસ્તક.',
   kicker: 'Central Logistics — Oman · અભિજીત મિશ્રા',
-  coverImage: './assets/images/gcc-network.jpg',
+  coverImage: './assets/images/art-cover.jpg',
   editionLabel: 'ડેમો આવૃત્તિ · 9 પ્રકરણો',
   defaultTheme: 'encyclopedia',
   themes: [
     { id: 'encyclopedia', label: 'રંગીન' },
+    { id: 'vintage', label: 'પ્રાચીન' },
     { id: 'cream', label: 'કાગળ' },
     { id: 'dark', label: 'ડાર્ક' }
   ],

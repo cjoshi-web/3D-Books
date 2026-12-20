@@ -10,7 +10,9 @@ const DEFAULT_DATA = {
   bookmarks: [],
   notes: {},
   completedChapters: [],
-  checkedItems: {}
+  checkedItems: {},
+  xp: 0,
+  foundRelics: []
 };
 
 export function loadSavedState() {
@@ -23,6 +25,8 @@ export function loadSavedState() {
       ...parsed,
       bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
       completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
+      foundRelics: Array.isArray(parsed.foundRelics) ? parsed.foundRelics : [],
+      xp: typeof parsed.xp === 'number' ? parsed.xp : 0,
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
       checkedItems: parsed.checkedItems && typeof parsed.checkedItems === 'object' ? parsed.checkedItems : {}
     };

@@ -47,7 +47,9 @@ export function bindChecklists(root) {
       pctEl.textContent = `${pct}%`;
       fillEl.style.width = `${pct}%`;
       if (pct === 100) {
-        if (sealEl.classList.contains('hidden') && triggerSound) playSuccess();
+        if (sealEl.classList.contains('hidden') && triggerSound) {
+          playSuccess();
+        }
         sealEl.classList.remove('hidden');
       } else {
         sealEl.classList.add('hidden');

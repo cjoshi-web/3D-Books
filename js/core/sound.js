@@ -115,3 +115,129 @@ export function playSoftError() {
     // ignore
   }
 }
+
+export function playMagicOpen() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    // Soft enchanted harp/chime arpeggio + gentle parchment whoosh
+    playPageFlip();
+    const freqs = [392.0, 493.88, 587.33, 783.99, 987.77];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + 0.06 + idx * 0.075;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.055, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.72);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.75);
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export function playShipHorn() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime;
+    [130.8, 164.8].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.linearRampToValueAtTime(freq * 0.97, t + 0.65);
+      filter.type = 'lowpass';
+      filter.frequency.value = 380;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.055, t + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.72);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.75);
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export function playTruckHonk() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    [0, 0.16].forEach((offset) => {
+      const t = ctx.currentTime + offset;
+      [340, 425].forEach((freq) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        filter.type = 'bandpass';
+        filter.frequency.value = 900;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.075, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      });
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export function playRadarPing() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(980, t);
+    osc.frequency.exponentialRampToValueAtTime(640, t + 0.36);
+    gain.gain.setValueAtTime(0.075, t);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.38);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  } catch {
+    // ignore
+  }
+}
+
+export function playStampThud() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(48, t + 0.14);
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.17);
+  } catch {
+    // ignore
+  }
+}
+

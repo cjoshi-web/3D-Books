@@ -37,15 +37,24 @@ body {
 }
 
 body {
-  background-image:
-    linear-gradient(to right, var(--desk-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--desk-grid) 1px, transparent 1px),
-    var(--desk-bg);
-  background-size: 40px 40px, 40px 40px, 100% 100%;
+  background: var(--desk-bg);
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+}
+
+[data-theme="encyclopedia"] body,
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 20% 10%, var(--desk-grid) 0%, transparent 45%),
+    var(--desk-bg);
+}
+
+[data-theme="vintage"] body {
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(234, 179, 8, 0.12) 0%, transparent 52%),
+    var(--desk-bg);
 }
 
 [data-theme="dark"] body {

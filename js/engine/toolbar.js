@@ -6,10 +6,25 @@ import { state, persistPrefs, toggleBookmark, setNote } from '../core/state.js';
 import { setSoundEnabled, playClick, playSuccess } from '../core/sound.js';
 import { canInstall, triggerInstall } from '../core/pwa.js';
 
-export function buildSearchIndex(pages) {
+let toolsMenuOpen = false;
+
+export function closeToolsPopover() {
+  if (!toolsMenuOpen) return;
+  toolsMenuOpen = false;
+  document.querySelector('#tools-popover')?.remove();
+}
+
+export function buildSearchIndex() {
   const entries = [];
   CHAPTERS.forEach((ch, idx) => {
-    const textParts = [ch.title, ch.subtitle, ch.leftPage.title, ch.leftPage.lead || '', ch.rightPage.title, ch.rightPage.lead || ''];
+    const textParts = [
+      ch.title,
+      ch.subtitle,
+      ch.leftPage.title,
+      ch.leftPage.lead || '',
+      ch.rightPage.title,
+      ch.rightPage.lead || ''
+    ];
     const pushBlocks = (blocks = []) => {
       blocks.forEach((b) => {
         if (b.text) textParts.push(b.text);
@@ -47,60 +62,136 @@ export function buildSearchIndex(pages) {
   return entries;
 }
 
-export function renderTopBar(topbarEl, { onGoHome, onOpenDrawer, onInstallClick }) {
+// Whisper-quiet top bar — zero clutter, maximum space for the 3D book
+export function renderTopBar(topbarEl, { onGoHome, onOpenDrawer, onToggle3D }) {
   const showInstall = canInstall();
+  const showModeToggle = state.viewMode === 'read' || state.viewMode === 'popup';
+
   topbarEl.innerHTML = `
     <button type="button" class="topbar-brand" id="tb-brand">
-      ${icon('bookOpen', 20)}
+      ${icon('bookOpen', 19)}
       <span>${BOOK_CONFIG.brand}</span>
     </button>
 
-    <nav class="topbar-nav" aria-label="મુખ્ય મેનુ">
-      <button type="button" class="topbar-link" data-nav="toc">અનુક્રમણિકા</button>
-      <button type="button" class="topbar-link" data-nav="glossary">શબ્દકોશ</button>
-      <button type="button" class="topbar-link" data-nav="search">શોધો</button>
-      <button type="button" class="topbar-link" data-nav="notes">મારી નોટ્સ</button>
-    </nav>
-
     <div class="topbar-actions">
       ${
+        showModeToggle
+          ? `<button type="button" class="xp-chip" id="btn-toggle-3d" title="${state.viewMode === 'read' ? '3D પોપ-અપ જુઓ' : 'પાનું વાંચો'}">
+              ${icon(state.viewMode === 'read' ? 'layers3d' : 'bookOpen', 14)}
+              <span>${state.viewMode === 'read' ? '3D પોપ-અપ' : 'વાંચો'}</span>
+            </button>`
+          : ''
+      }
+      ${
         showInstall
-          ? `<button type="button" class="btn-primary btn-compact" id="btn-install-app">${icon('download', 15)}<span>એપ ઇન્સ્ટોલ</span></button>`
-          : `<button type="button" class="btn-secondary btn-compact" id="btn-top-open">${state.isOpen ? 'કવર' : 'પુસ્તક ખોલો'}</button>`
+          ? `<button type="button" class="btn-primary btn-compact" id="btn-install-app">${icon('download', 15)}<span>ઇન્સ્ટોલ</span></button>`
+          : state.viewMode !== 'cover'
+            ? `<button type="button" class="btn-icon" id="btn-top-home" title="કવર પર જાઓ" aria-label="કવર પર જાઓ">${icon('home', 18)}</button>`
+            : ''
       }
     </div>
   `;
 
   topbarEl.querySelector('#tb-brand')?.addEventListener('click', onGoHome);
-  topbarEl.querySelectorAll('[data-nav]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playClick();
-      onOpenDrawer(btn.dataset.nav);
-    });
-  });
+  topbarEl.querySelector('#btn-top-home')?.addEventListener('click', onGoHome);
+  topbarEl.querySelector('#btn-toggle-3d')?.addEventListener('click', () => onToggle3D?.());
   topbarEl.querySelector('#btn-install-app')?.addEventListener('click', () => {
     triggerInstall(() => onOpenDrawer('ios'));
   });
-  topbarEl.querySelector('#btn-top-open')?.addEventListener('click', onInstallClick);
 }
 
+function toggleToolsPopover(engine, callbacks) {
+  if (toolsMenuOpen) {
+    closeToolsPopover();
+    return;
+  }
+  toolsMenuOpen = true;
+  const isBookmarked = state.bookmarks.includes(state.pageIndex);
+  const scale = Math.round((BOOK_CONFIG.fontScales[state.fontScaleIndex] || 1) * 100);
+
+  const menu = document.createElement('div');
+  menu.id = 'tools-popover';
+  menu.className = 'tools-popover';
+  menu.setAttribute('role', 'menu');
+  menu.innerHTML = `
+    <button type="button" class="tools-menu-item" data-tool="toc">
+      <span class="tools-menu-left">${icon('menu')}<span>અનુક્રમણિકા</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="search">
+      <span class="tools-menu-left">${icon('search')}<span>પુસ્તકમાં શોધો</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="glossary">
+      <span class="tools-menu-left">${icon('glossary')}<span>શબ્દકોશ</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="bookmark">
+      <span class="tools-menu-left">${icon(isBookmarked ? 'bookmarkFilled' : 'bookmark')}<span>${isBookmarked ? 'બુકમાર્ક દૂર કરો' : 'બુકમાર્ક કરો'}</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="notes">
+      <span class="tools-menu-left">${icon('note')}<span>મારી નોટ્સ</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="font">
+      <span class="tools-menu-left">${icon('type')}<span>અક્ષર કદ</span></span>
+      <span class="tabular" style="font-size:0.78rem; color:var(--ink-muted);">${scale}%</span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="cover">
+      <span class="tools-menu-left">${icon('home')}<span>કવર પર જાઓ</span></span>
+    </button>
+    <button type="button" class="tools-menu-item" data-tool="full">
+      <span class="tools-menu-left">${icon(document.fullscreenElement ? 'minimize' : 'maximize')}<span>${document.fullscreenElement ? 'ફુલસ્ક્રીન બંધ' : 'ફુલસ્ક્રીન'}</span></span>
+    </button>
+  `;
+
+  document.body.appendChild(menu);
+
+  menu.querySelectorAll('[data-tool]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = btn.dataset.tool;
+      closeToolsPopover();
+
+      if (action === 'toc' || action === 'search' || action === 'glossary' || action === 'notes') {
+        playClick();
+        callbacks.onOpenDrawer(action);
+      } else if (action === 'bookmark') {
+        const added = toggleBookmark(state.pageIndex);
+        if (added) playSuccess();
+        else playClick();
+        callbacks.onToast(added ? 'પાનું બુકમાર્ક થયું!' : 'બુકમાર્ક દૂર થયું');
+        engine.render(null);
+      } else if (action === 'font') {
+        state.fontScaleIndex = (state.fontScaleIndex + 1) % BOOK_CONFIG.fontScales.length;
+        const nextScale = BOOK_CONFIG.fontScales[state.fontScaleIndex];
+        document.documentElement.style.setProperty('--reader-font-scale', String(nextScale));
+        persistPrefs();
+        playClick();
+        callbacks.onToast(`અક્ષર કદ: ${Math.round(nextScale * 100)}%`);
+      } else if (action === 'cover') {
+        engine.closeToCover();
+      } else if (action === 'full') {
+        playClick();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+    });
+  });
+}
+
+// Calm, minimal 6-control floating dock
 export function renderToolbar(toolbarEl, engine, callbacks) {
-  if (!state.isOpen) {
+  closeToolsPopover();
+  if (state.viewMode === 'cover') {
     toolbarEl.classList.add('hidden');
     return;
   }
   toolbarEl.classList.remove('hidden');
 
   const mobile = window.innerWidth < 960;
-  const currentChIdx = Math.max(0, Math.floor((state.pageIndex - 2) / 2));
-  const isBookmarked = state.bookmarks.includes(state.pageIndex);
-  const hasNote = Boolean(state.notes[state.pageIndex]);
-
-  const dotsHtml = CHAPTERS.map((ch, idx) => {
-    const isCurrent = state.pageIndex >= 2 && idx === currentChIdx;
-    const isDone = state.completedChapters.includes(ch.id);
-    return `<button type="button" class="progress-dot ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" data-dot-ch="${idx}" title="પ્રકરણ ${ch.number}: ${ch.title}" aria-label="પ્રકરણ ${ch.number}"></button>`;
-  }).join('');
+  const pageLabel = mobile
+    ? `${state.pageIndex + 1} / ${engine.pages.length}`
+    : `${state.pageIndex + 1}–${Math.min(state.pageIndex + 2, engine.pages.length)} / ${engine.pages.length}`;
 
   const themeButtons = BOOK_CONFIG.themes
     .map(
@@ -109,55 +200,26 @@ export function renderToolbar(toolbarEl, engine, callbacks) {
     .join('');
 
   toolbarEl.innerHTML = `
-    <button type="button" class="btn-icon" id="tl-home" title="કવર પર જાઓ" aria-label="કવર">${icon('home')}</button>
     <button type="button" class="btn-icon" id="tl-prev" ${state.pageIndex <= 0 ? 'disabled' : ''} title="પાછલું પાનું" aria-label="પાછલું પાનું">${icon('chevronLeft')}</button>
-    <span class="mobile-page-counter tabular">${state.pageIndex + 1}/${engine.pages.length}</span>
+    <button type="button" class="toolbar-page-btn tabular" id="tl-toc" title="અનુક્રમણિકા ખોલો">${pageLabel}</button>
     <button type="button" class="btn-icon" id="tl-next" ${state.pageIndex >= engine.getMaxPageIndex() ? 'disabled' : ''} title="આગળનું પાનું" aria-label="આગળનું પાનું">${icon('chevronRight')}</button>
 
     <div class="toolbar-sep hide-mobile"></div>
-    <div class="toolbar-progress hide-mobile">
-      <div class="progress-dots">${dotsHtml}</div>
-    </div>
-    <div class="toolbar-sep hide-mobile"></div>
-
     <div class="theme-segmented hide-mobile" role="group" aria-label="થીમ બદલો">${themeButtons}</div>
     <button type="button" class="btn-icon ${!mobile ? 'hidden' : ''}" id="tl-theme-cycle" title="થીમ બદલો" aria-label="થીમ બદલો">
-      ${icon(state.theme === 'dark' ? 'sun' : 'moon')}
+      ${icon(state.theme === 'dark' || state.theme === 'vintage' ? 'sun' : 'moon')}
     </button>
 
-    <button type="button" class="btn-icon" id="tl-toc" title="અનુક્રમણિકા" aria-label="અનુક્રમણિકા">${icon('menu')}</button>
-    <button type="button" class="btn-icon ${isBookmarked ? 'is-active' : ''}" id="tl-bookmark" title="બુકમાર્ક" aria-label="બુકમાર્ક">${icon(isBookmarked ? 'bookmarkFilled' : 'bookmark')}</button>
-    <button type="button" class="btn-icon ${hasNote ? 'is-active' : ''}" id="tl-notes" title="નોટ્સ" aria-label="નોટ્સ">${icon('note')}</button>
-    <button type="button" class="btn-icon" id="tl-font" title="અક્ષર કદ" aria-label="અક્ષર કદ">${icon('type')}</button>
+    <div class="toolbar-sep"></div>
     <button type="button" class="btn-icon ${state.soundEnabled ? 'is-active' : ''}" id="tl-sound" title="અવાજ ચાલુ/બંધ" aria-label="અવાજ ચાલુ/બંધ">${icon(state.soundEnabled ? 'volumeOn' : 'volumeOff')}</button>
-    <button type="button" class="btn-icon hide-mobile" id="tl-full" title="ફુલસ્ક્રીન" aria-label="ફુલસ્ક્રીન">${icon(document.fullscreenElement ? 'minimize' : 'maximize')}</button>
+    <button type="button" class="btn-icon" id="tl-more" title="વધુ વિકલ્પો" aria-label="વધુ વિકલ્પો">${icon('more')}</button>
   `;
 
-  toolbarEl.querySelector('#tl-home')?.addEventListener('click', engine.closeToCover);
   toolbarEl.querySelector('#tl-prev')?.addEventListener('click', engine.prevPage);
   toolbarEl.querySelector('#tl-next')?.addEventListener('click', engine.nextPage);
   toolbarEl.querySelector('#tl-toc')?.addEventListener('click', () => {
     playClick();
     callbacks.onOpenDrawer('toc');
-  });
-  toolbarEl.querySelector('#tl-notes')?.addEventListener('click', () => {
-    playClick();
-    callbacks.onOpenDrawer('notes');
-  });
-  toolbarEl.querySelector('#tl-bookmark')?.addEventListener('click', () => {
-    const added = toggleBookmark(state.pageIndex);
-    if (added) playSuccess();
-    else playClick();
-    callbacks.onToast(added ? 'પાનું બુકમાર્ક થયું!' : 'બુકમાર્ક દૂર થયું');
-    engine.render(null);
-  });
-  toolbarEl.querySelector('#tl-font')?.addEventListener('click', () => {
-    state.fontScaleIndex = (state.fontScaleIndex + 1) % BOOK_CONFIG.fontScales.length;
-    const scale = BOOK_CONFIG.fontScales[state.fontScaleIndex];
-    document.documentElement.style.setProperty('--reader-font-scale', String(scale));
-    persistPrefs();
-    playClick();
-    callbacks.onToast(`અક્ષર કદ: ${Math.round(scale * 100)}%`);
   });
   toolbarEl.querySelector('#tl-sound')?.addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
@@ -167,14 +229,6 @@ export function renderToolbar(toolbarEl, engine, callbacks) {
     callbacks.onToast(state.soundEnabled ? 'અવાજ ચાલુ થયો' : 'અવાજ બંધ થયો');
     renderToolbar(toolbarEl, engine, callbacks);
   });
-  toolbarEl.querySelector('#tl-full')?.addEventListener('click', () => {
-    playClick();
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  });
   toolbarEl.querySelector('#tl-theme-cycle')?.addEventListener('click', () => {
     const ids = BOOK_CONFIG.themes.map((t) => t.id);
     const next = ids[(ids.indexOf(state.theme) + 1) % ids.length];
@@ -183,12 +237,15 @@ export function renderToolbar(toolbarEl, engine, callbacks) {
   toolbarEl.querySelectorAll('[data-theme-set]').forEach((btn) => {
     btn.addEventListener('click', () => callbacks.onSetTheme(btn.dataset.themeSet));
   });
-  toolbarEl.querySelectorAll('[data-dot-ch]').forEach((dot) => {
-    dot.addEventListener('click', () => engine.goToPage(Number(dot.dataset.dotCh) * 2 + 2));
+  toolbarEl.querySelector('#tl-more')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playClick();
+    toggleToolsPopover(engine, callbacks);
   });
 }
 
 export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
+  closeToolsPopover();
   const kind = state.activeDrawer;
   if (!kind) {
     drawerRoot.innerHTML = '';
@@ -225,10 +282,10 @@ export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
   let bodyHtml = '';
 
   if (kind === 'toc') {
-    title = 'અનુક્રમણિકા & બુકમાર્ક્સ';
+    title = 'અનુક્રમણિકા';
     const bookmarksHtml = state.bookmarks.length
-      ? `<div style="margin-bottom:8px;">
-          <div class="ch-kicker">બુકમાર્ક કરેલા પાનાં</div>
+      ? `<div style="margin-bottom:10px;">
+          <div class="ch-kicker">બુકમાર્ક્સ</div>
           ${state.bookmarks
             .map(
               (p) => `<button type="button" class="search-result" style="width:100%;margin-bottom:6px;" data-goto-page="${p}"><strong>પૃષ્ઠ ${p + 1}</strong><span style="font-size:0.78rem;color:var(--ink-muted);">${engine.pages[p]?.headerTitle || ''}</span></button>`
@@ -239,7 +296,7 @@ export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
 
     bodyHtml = `
       ${bookmarksHtml}
-      <div class="ch-kicker">તમામ પ્રકરણો</div>
+      <div class="ch-kicker">પ્રકરણો</div>
       <div class="toc-list">
         <button type="button" class="toc-item" data-goto-page="0">
           <span class="toc-item-left"><span class="toc-num">00</span><span class="toc-title">પરિચય & અનુક્રમણિકા</span></span>
@@ -259,7 +316,7 @@ export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
         }).join('')}
       </div>
       <div style="margin-top:12px;">
-        <div class="ch-kicker" style="margin-bottom:6px;">થીમ પસંદ કરો</div>
+        <div class="ch-kicker" style="margin-bottom:6px;">પુસ્તક થીમ</div>
         <div class="theme-segmented" style="width:100%; justify-content:space-between;">
           ${BOOK_CONFIG.themes
             .map((t) => `<button type="button" class="theme-btn ${state.theme === t.id ? 'is-active' : ''}" style="flex:1;" data-drawer-theme="${t.id}">${t.label}</button>`)
@@ -268,7 +325,7 @@ export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
       </div>
     `;
   } else if (kind === 'glossary') {
-    title = 'શબ્દકોશ (સરળ ગુજરાતી અર્થ)';
+    title = 'શબ્દકોશ';
     bodyHtml = Object.values(GLOSSARY_TERMS)
       .map(
         (g) => `
@@ -291,7 +348,7 @@ export function renderDrawer(drawerRoot, engine, searchIndex, callbacks) {
     const savedKeys = Object.keys(state.notes);
     bodyHtml = `
       <p style="font-size:0.84rem; color:var(--ink-muted);">આ નોટ તમારા ડિવાઇસ પર ઓફલાઇન સચવાય છે.</p>
-      <textarea class="note-textarea" id="page-note-input" placeholder="આ પાના માટે તમારી યાદગાર નોંધ લખો...">${current}</textarea>
+      <textarea class="note-textarea" id="page-note-input" placeholder="આ પાના માટે તમારી નોંધ લખો...">${current}</textarea>
       <button type="button" class="btn-primary" id="save-note-btn">નોટ સાચવો</button>
       ${
         savedKeys.length

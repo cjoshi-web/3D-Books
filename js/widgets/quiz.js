@@ -24,7 +24,7 @@ export function bindQuizzes(root, blocksMap) {
     const feedback = box.querySelector('[data-quiz-feedback]');
 
     box.querySelectorAll('[data-quiz-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         const chosen = Number(btn.dataset.quizOpt);
         box.querySelectorAll('[data-quiz-opt]').forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
 

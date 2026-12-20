@@ -12,6 +12,7 @@ import { renderSliderCalc, bindSliderCalcs } from '../widgets/sliderCalc.js';
 import { renderChecklist, bindChecklists } from '../widgets/checklist.js';
 import { renderMatrix, bindMatrices, renderEmailDraft, bindEmailDrafts } from '../widgets/matrix.js';
 import { renderQuiz, bindQuizzes } from '../widgets/quiz.js';
+import { renderClayPlaceholder, bindClayStage } from './clayPopup.js';
 
 export function buildAllPages() {
   const pages = [];
@@ -122,6 +123,7 @@ export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) 
         <div class="ch-kicker">પુસ્તક પરિચય</div>
         <h2 class="ch-title">${BOOK_CONFIG.title}</h2>
         <p class="ch-lead">${BOOK_CONFIG.subtitle}</p>
+        ${renderClayPlaceholder('intro', false)}
 
         <div class="rule-box is-info">
           <span class="rule-box-label">આ 3D પુસ્તક કેવી રીતે વાપરશો?</span>
@@ -187,9 +189,9 @@ export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) 
     const isDone = state.completedChapters.includes(page.chapterId);
     doneBar = `
       <div class="chapter-done-bar">
-        <span style="font-size:0.8rem; color:var(--ink-muted);">પ્રકરણ ${page.chapter.number} · ${page.chapter.title}</span>
+        <span style="font-size:0.82rem; color:var(--ink-muted);">પ્રકરણ ${page.chapter.number}</span>
         <button type="button" class="${isDone ? 'btn-secondary' : 'btn-primary'} btn-compact" data-mark-done="${page.chapterId}">
-          ${isDone ? `${icon('check', 15)} પૂર્ણ થયું` : 'પૂર્ણ તરીકે ચિહ્નિત કરો'}
+          ${isDone ? `${icon('check', 15)} પૂર્ણ થયું` : 'પ્રકરણ પૂર્ણ કરો'}
         </button>
       </div>
     `;
@@ -200,6 +202,7 @@ export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) 
     html: `
       ${side.kicker ? `<div class="ch-kicker">${side.kicker}</div>` : ''}
       <h2 class="ch-title">${side.title}</h2>
+      ${!page.isRightSide ? renderClayPlaceholder(page.chapterId, false) : ''}
       ${side.lead ? `<p class="ch-lead">${decorateGlossary(side.lead)}</p>` : ''}
       ${blocksHtml}
       ${doneBar}
@@ -218,6 +221,7 @@ export function bindPageInteractions(root, blocksMap, { onGoChapter, onOpenGloss
   bindMatrices(root, blocksMap, onToast);
   bindEmailDrafts(root, onToast);
   bindQuizzes(root, blocksMap);
+  bindClayStage(root);
 
   root.querySelectorAll('[data-jump-chapter]').forEach((btn) => {
     btn.addEventListener('click', () => {

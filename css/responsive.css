@@ -1,9 +1,8 @@
 /* =====================================================================
-   Responsive Layout: Desktop 2-Page Spread & Mobile Single-Page Swipe
-   Enforces >= 44px mobile touch targets & <= 15% sticky chrome cap
+   Responsive Layout: Grand Desktop 2-Page Spread & Mobile Single-Page Swipe
    ===================================================================== */
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .book-nav-edge.prev {
     left: 6px;
   }
@@ -14,59 +13,43 @@
 
 @media (max-width: 959px) {
   .topbar {
-    padding: 8px 14px;
-    height: 50px;
-  }
-
-  .topbar-nav {
-    display: none;
+    padding: 6px 12px;
+    height: 44px;
   }
 
   .book-stage {
-    padding: 10px 10px 76px;
-    justify-content: flex-start;
-  }
-
-  .cover-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    text-align: center;
+    padding: 4px 8px 68px;
+    justify-content: center;
   }
 
   .hardcover-3d {
-    max-width: 280px;
+    width: min(76vw, 310px);
     transform: rotateY(-8deg) rotateX(2deg);
   }
 
-  .cover-intro {
-    align-items: center;
+  /* Switch open book to tall clean single-page tactile view on mobile */
+  .book-frame {
+    width: 100%;
   }
 
-  .cover-stats {
-    justify-content: center;
-  }
-
-  .cover-actions {
-    justify-content: center;
-  }
-
-  /* Switch open book to clean single-page tactile view on mobile */
   .book-binding {
     grid-template-columns: 1fr;
-    height: calc(100dvh - 134px);
-    min-height: 440px;
+    height: calc(100dvh - 118px);
+    min-height: 460px;
+    border-radius: 14px;
   }
 
   .book-page.right,
   .book-crease,
   .book-stack,
-  .book-flip-sheet,
+  .flip-leaf,
+  .flip-cast-shadow,
   .corner-curl {
     display: none;
   }
 
   .book-page.left {
-    border-radius: 13px;
+    border-radius: 14px;
   }
 
   .page-header,
@@ -76,7 +59,7 @@
   }
 
   .page-scroll {
-    padding: 14px 16px 20px;
+    padding: 12px 16px 22px;
   }
 
   .book-nav-edge {
@@ -91,14 +74,13 @@
 
   .reader-toolbar {
     bottom: 8px;
-    padding: 4px 6px;
-    gap: 2px;
+    padding: 4px 8px;
+    gap: 4px;
     border-radius: 14px;
-    width: calc(100vw - 16px);
-    justify-content: space-between;
+    width: auto;
+    max-width: calc(100vw - 16px);
   }
 
-  .toolbar-progress,
   .toolbar-sep.hide-mobile,
   .theme-segmented.hide-mobile {
     display: none;
@@ -109,23 +91,24 @@
     height: 42px;
   }
 
-  .mobile-page-counter {
-    display: inline-flex !important;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--ink-secondary);
-    padding: 0 6px;
-    white-space: nowrap;
+  .tools-popover {
+    right: 12px;
+    bottom: 66px;
   }
 }
 
-.mobile-page-counter {
-  display: none;
-}
-
 @media (max-width: 420px) {
-  .flow-choices {
+  .flow-choices,
+  .activity-controls {
     grid-template-columns: 1fr;
+  }
+
+  .attempt-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .day-tiles-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .calc-bar-row {

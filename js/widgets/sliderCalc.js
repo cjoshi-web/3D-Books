@@ -1,54 +1,39 @@
-import { playClick } from '../core/sound.js';
+import { playClick, playSuccess, playSoftError } from '../core/sound.js';
+import { icon } from '../core/icons.js';
 
+// Fun Visual Activities — Zero boring plain range sliders!
 export function renderSliderCalc(block, blockId) {
   if (block.mode === 'variance') {
     return `
-      <div class="calc-box" data-calc="${blockId}" data-calc-mode="variance">
-        <div class="calc-slider-group">
-          <div class="calc-slider-label">
-            <span>અપેક્ષિત જથ્થો (Expected Qty)</span>
-            <span class="tabular" data-val="expected">20</span>
+      <div class="activity-card" data-calc="${blockId}" data-calc-mode="variance">
+        <div class="activity-controls">
+          <div class="stepper-box">
+            <span class="stepper-label">અપેક્ષિત (Expected)</span>
+            <div class="stepper-row">
+              <button type="button" class="stepper-btn" data-step="expected:-1" aria-label="ઘટાડો">−</button>
+              <strong class="stepper-num tabular" data-val="expected">8</strong>
+              <button type="button" class="stepper-btn" data-step="expected:1" aria-label="વધારો">+</button>
+            </div>
           </div>
-          <input type="range" min="1" max="50" value="20" data-input="expected" aria-label="અપેક્ષિત જથ્થો" />
-        </div>
-        <div class="calc-slider-group">
-          <div class="calc-slider-label">
-            <span>મળેલો જથ્થો (Received Qty)</span>
-            <span class="tabular" data-val="received">18</span>
-          </div>
-          <input type="range" min="0" max="50" value="18" data-input="received" aria-label="મળેલો જથ્થો" />
-        </div>
-        <div class="calc-bars">
-          <div class="calc-bar-row">
-            <span>અપેક્ષિત</span>
-            <div class="calc-track"><div class="calc-fill is-secondary" data-bar="expected" style="width:40%"></div></div>
-            <span class="tabular" data-bar-txt="expected">20</span>
-          </div>
-          <div class="calc-bar-row">
-            <span>મળેલો</span>
-            <div class="calc-track"><div class="calc-fill" data-bar="received" style="width:36%"></div></div>
-            <span class="tabular" data-bar-txt="received">18</span>
+          <div class="stepper-box">
+            <span class="stepper-label">મળેલા (Received)</span>
+            <div class="stepper-row">
+              <button type="button" class="stepper-btn" data-step="received:-1" aria-label="ઘટાડો">−</button>
+              <strong class="stepper-num tabular" data-val="received">6</strong>
+              <button type="button" class="stepper-btn" data-step="received:1" aria-label="વધારો">+</button>
+            </div>
           </div>
         </div>
-        <div class="calc-summary" data-summary></div>
-        <div class="excel-preview">
-          <table>
-            <thead>
-              <tr>
-                <th>BOL_NBR / ASN</th>
-                <th>AWB No.</th>
-                <th>Store / WH</th>
-                <th>Carton ID</th>
-                <th>Date of Receipt</th>
-                <th>Item Barcode #</th>
-                <th>Expected Qty</th>
-                <th>Received Qty</th>
-                <th>Variance (+/-)</th>
-                <th>Remarks</th>
-              </tr>
-            </thead>
-            <tbody data-excel-body></tbody>
-          </table>
+
+        <div class="carton-grid" data-carton-grid aria-label="કાર્ટન વિઝ્યુઅલ ગણતરી"></div>
+
+        <div class="variance-result-bar" data-summary></div>
+
+        <div class="activity-footer">
+          <button type="button" class="btn-secondary btn-compact" data-open-excel="${blockId}">
+            ${icon('copy', 15)}
+            <span>10-કોલમ Excel ફોર્મેટ જુઓ</span>
+          </button>
         </div>
       </div>
     `;
@@ -56,47 +41,121 @@ export function renderSliderCalc(block, blockId) {
 
   if (block.mode === 'attempts') {
     return `
-      <div class="calc-box" data-calc="${blockId}" data-calc-mode="attempts">
-        <div class="calc-slider-group">
-          <div class="calc-slider-label">
-            <span>ડિલિવરી પ્રયત્નો (Delivery Attempts)</span>
-            <span class="tabular" data-val="attempts">2</span>
-          </div>
-          <input type="range" min="1" max="4" value="2" step="1" data-input="attempts" aria-label="ડિલિવરી પ્રયત્નો" />
+      <div class="activity-card" data-calc="${blockId}" data-calc-mode="attempts">
+        <div class="attempt-steps" data-attempt-steps>
+          <button type="button" class="attempt-card is-active" data-attempt="1">
+            <span class="attempt-num">1</span>
+            <span class="attempt-txt">1લો પ્રયત્ન</span>
+          </button>
+          <button type="button" class="attempt-card" data-attempt="2">
+            <span class="attempt-num">2</span>
+            <span class="attempt-txt">2જો પ્રયત્ન</span>
+          </button>
+          <button type="button" class="attempt-card" data-attempt="3">
+            <span class="attempt-num">3</span>
+            <span class="attempt-txt">3જો પ્રયત્ન</span>
+          </button>
+          <button type="button" class="attempt-card" data-attempt="4">
+            <span class="attempt-num">4</span>
+            <span class="attempt-txt">4થો પ્રયત્ન</span>
+          </button>
         </div>
-        <div class="calc-bars">
-          <div class="calc-bar-row">
-            <span>ખર્ચ સૂચક</span>
-            <div class="calc-track"><div class="calc-fill is-warn" data-bar="cost" style="width:50%"></div></div>
-            <span class="tabular" data-bar-txt="cost">2x</span>
-          </div>
+        <div class="route-track">
+          <div class="route-progress" data-route-progress style="width:25%;"></div>
         </div>
-        <div class="calc-summary" data-summary></div>
-        <div style="font-size:0.74rem; color:var(--ink-muted);">નોંધ: આ ફક્ત સમજવા માટેનો સૂચક (illustrative) સ્કેલ છે — વાસ્તવિક ફ્લીટ/કુરિયર ચાર્જ કરાર મુજબ અલગ હોય છે.</div>
+        <div class="variance-result-bar" data-summary></div>
       </div>
     `;
   }
 
-  // Pending inter-store transfer days meter
+  // Pending transfer calendar day tiles (replaces plain slider!)
+  const days = [0, 1, 2, 3, 4, 5]
+    .map(
+      (d) => `
+      <button type="button" class="day-tile ${d === 2 ? 'is-active' : ''} ${d <= 2 ? 'is-safe' : 'is-alert'}" data-day="${d}">
+        <span class="day-num tabular">${d === 5 ? '5+' : d}</span>
+        <span class="day-lbl">દિવસ</span>
+      </button>`
+    )
+    .join('');
+
   return `
-    <div class="calc-box" data-calc="${blockId}" data-calc-mode="days">
-      <div class="calc-slider-group">
-        <div class="calc-slider-label">
-          <span>સિસ્ટમ ટ્રાન્સફર બન્યાના દિવસો</span>
-          <span class="tabular" data-val="days">2 દિવસ</span>
-        </div>
-        <input type="range" min="0" max="7" value="2" step="1" data-input="days" aria-label="પેન્ડિંગ દિવસો" />
-      </div>
-      <div class="calc-bars">
-        <div class="calc-bar-row">
-          <span>સમય મર્યાદા</span>
-          <div class="calc-track"><div class="calc-fill is-ok" data-bar="days" style="width:28%"></div></div>
-          <span class="tabular" data-bar-txt="days">2/7</span>
-        </div>
-      </div>
-      <div class="calc-summary" data-summary></div>
+    <div class="activity-card" data-calc="${blockId}" data-calc-mode="days">
+      <div class="day-tiles-grid">${days}</div>
+      <div class="variance-result-bar" data-summary></div>
     </div>
   `;
+}
+
+function openExcelModal(exp, rec) {
+  const diff = rec - exp;
+  const remark = diff === 0 ? 'No variance' : diff < 0 ? `Short ${Math.abs(diff)} pcs` : `Excess ${diff} pcs`;
+  const existing = document.querySelector('#excel-modal-backdrop');
+  if (existing) existing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.id = 'excel-modal-backdrop';
+  wrap.className = 'backdrop is-center';
+  wrap.innerHTML = `
+    <div class="modal-card excel-modal" role="dialog" aria-modal="true" aria-label="10-કોલમ Excel ફોર્મેટ">
+      <div class="drawer-header" style="padding:0 0 12px;">
+        <h3 style="font-size:1.05rem;">SKU-Level Excel રિપોર્ટ ફોર્મેટ (10 કોલમ)</h3>
+        <button type="button" class="btn-icon" id="excel-close" aria-label="બંધ કરો">${icon('x')}</button>
+      </div>
+      <div class="excel-preview">
+        <table>
+          <thead>
+            <tr>
+              <th>BOL_NBR / ASN</th>
+              <th>AWB No.</th>
+              <th>Store / WH Name & Code</th>
+              <th>Carton ID</th>
+              <th>Date of Receipt</th>
+              <th>Item Barcode #</th>
+              <th>Expected Qty</th>
+              <th>Received Qty</th>
+              <th>Variance (+/-)</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">ASN-DEMO-01</td>
+              <td class="mono">AWB-10293</td>
+              <td>Store-A (01)</td>
+              <td class="mono">CTN-04</td>
+              <td class="mono">2026-12-20</td>
+              <td class="mono">890123456</td>
+              <td class="tabular">${exp}</td>
+              <td class="tabular">${rec}</td>
+              <td class="tabular" style="font-weight:700;">${diff > 0 ? '+' + diff : diff}</td>
+              <td>${remark}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:4px;">
+        આ Excel ફોર્મેટ સાથે ફોટા/વીડિયો જોડીને મૂળ પ્રી-અલર્ટ ઇમેઇલના Reply માં મોકલો.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn-secondary btn-compact" id="excel-copy-row">${icon('copy', 15)} CSV કોપી કરો</button>
+        <button type="button" class="btn-primary btn-compact" id="excel-done">બંધ કરો</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const close = () => wrap.remove();
+  wrap.querySelector('#excel-close')?.addEventListener('click', close);
+  wrap.querySelector('#excel-done')?.addEventListener('click', close);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  wrap.querySelector('#excel-copy-row')?.addEventListener('click', () => {
+    const csv = `BOL_NBR / ASN,AWB No.,Store / WH Name & Code,Carton ID,Date of Receipt,Item Barcode #,Expected Qty,Received Qty,Variance (+/-),Remarks\nASN-DEMO-01,AWB-10293,Store-A (01),CTN-04,2026-12-20,890123456,${exp},${rec},${diff > 0 ? '+' + diff : diff},${remark}`;
+    navigator.clipboard?.writeText(csv).catch(() => {});
+    playSuccess();
+    const btn = wrap.querySelector('#excel-copy-row');
+    if (btn) btn.textContent = '✓ કોપી થયું!';
+  });
 }
 
 export function bindSliderCalcs(root) {
@@ -104,101 +163,136 @@ export function bindSliderCalcs(root) {
     const mode = box.dataset.calcMode;
 
     if (mode === 'variance') {
-      const expInput = box.querySelector('[data-input="expected"]');
-      const recInput = box.querySelector('[data-input="received"]');
-      const update = () => {
-        const exp = Number(expInput.value);
-        const rec = Number(recInput.value);
-        const diff = rec - exp;
-        box.querySelector('[data-val="expected"]').textContent = exp;
-        box.querySelector('[data-val="received"]').textContent = rec;
-        box.querySelector('[data-bar="expected"]').style.width = `${Math.min(100, exp * 2)}%`;
-        box.querySelector('[data-bar="received"]').style.width = `${Math.min(100, rec * 2)}%`;
-        box.querySelector('[data-bar-txt="expected"]').textContent = exp;
-        box.querySelector('[data-bar-txt="received"]').textContent = rec;
+      let expected = 8;
+      let received = 6;
+      const grid = box.querySelector('[data-carton-grid]');
+      const summary = box.querySelector('[data-summary]');
 
-        const recBar = box.querySelector('[data-bar="received"]');
-        recBar.classList.remove('is-ok', 'is-danger', 'is-warn');
+      function renderVariance() {
+        const diff = received - expected;
+        box.querySelector('[data-val="expected"]').textContent = expected;
+        box.querySelector('[data-val="received"]').textContent = received;
 
-        let statusText = '';
-        let remark = '';
+        const maxBoxes = Math.max(expected, received, 1);
+        let html = '';
+        for (let i = 0; i < maxBoxes; i++) {
+          let cls = 'is-ok';
+          let sym = '✓';
+          if (i >= received && i < expected) {
+            cls = 'is-short';
+            sym = '−';
+          } else if (i >= expected && i < received) {
+            cls = 'is-extra';
+            sym = '+';
+          }
+          html += `<button type="button" class="carton-tile ${cls}" data-box-idx="${i}" title="કાર્ટન ${i + 1}"><span>${sym}</span></button>`;
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-box-idx]').forEach((tile) => {
+          tile.addEventListener('click', () => {
+            const idx = Number(tile.dataset.boxIdx);
+            received = idx + 1 === received ? idx : idx + 1;
+            playClick();
+            renderVariance();
+          });
+        });
+
+        summary.classList.remove('is-ok', 'is-warn', 'is-danger');
         if (diff === 0) {
-          recBar.classList.add('is-ok');
-          statusText = '<strong style="color:var(--state-ok);">બરાબર મેળ (Variance: 0)</strong> — મૂળ પ્રી-અલર્ટ ઇમેઇલ પર "No variance" કન્ફર્મેશન મોકલો.';
-          remark = 'No variance';
+          summary.classList.add('is-ok');
+          summary.innerHTML = `<strong>બરાબર મેળ (Variance: 0)</strong> — મૂળ પ્રી-અલર્ટ પર "No variance" Reply મોકલો.`;
         } else if (diff < 0) {
-          recBar.classList.add('is-danger');
-          statusText = `<strong style="color:var(--state-danger);">ઘટ / Short (Variance: ${diff})</strong> — ફોટા/વીડિયો સાથે 48 કલાકમાં (કાર્ટન ઘટ હોય તો તરત જ!) મૂળ ઇમેઇલ પર રિપોર્ટ કરો.`;
-          remark = `Short ${Math.abs(diff)} pcs`;
+          summary.classList.add('is-danger');
+          summary.innerHTML = `<strong>ઘટ / Short (Variance: ${diff})</strong> — ${Math.abs(diff)} કાર્ટન ઓછા! ફોટા સાથે રિપોર્ટ કરો.`;
         } else {
-          recBar.classList.add('is-warn');
-          statusText = `<strong style="color:var(--state-warn);">વધારો / Excess (Variance: +${diff})</strong> — પીઅર સ્ટોર સાથે મિક્સ-અપ ચકાસી સમયમર્યાદામાં રિપોર્ટ કરો.`;
-          remark = `Excess ${diff} pcs`;
+          summary.classList.add('is-warn');
+          summary.innerHTML = `<strong>વધારો / Excess (Variance: +${diff})</strong> — પીઅર સ્ટોર મિક્સ-અપ ચકાસો.`;
         }
-        box.querySelector('[data-summary]').innerHTML = statusText;
-        box.querySelector('[data-excel-body]').innerHTML = `
-          <tr>
-            <td class="mono">ASN-DEMO-01</td>
-            <td class="mono">AWB-10293</td>
-            <td>Store-A (01)</td>
-            <td class="mono">CTN-04</td>
-            <td class="mono">2026-12-20</td>
-            <td class="mono">890123456</td>
-            <td class="tabular">${exp}</td>
-            <td class="tabular">${rec}</td>
-            <td class="tabular" style="font-weight:700;">${diff > 0 ? '+' + diff : diff}</td>
-            <td>${remark}</td>
-          </tr>
-        `;
-      };
-      expInput.addEventListener('input', update);
-      recInput.addEventListener('input', update);
-      update();
-    } else if (mode === 'attempts') {
-      const inp = box.querySelector('[data-input="attempts"]');
-      const update = () => {
-        const a = Number(inp.value);
-        box.querySelector('[data-val="attempts"]').textContent = `${a} પ્રયત્ન`;
-        const bar = box.querySelector('[data-bar="cost"]');
-        bar.style.width = `${a * 25}%`;
-        bar.classList.remove('is-ok', 'is-warn', 'is-danger');
-        box.querySelector('[data-bar-txt="cost"]').textContent = `${a}x`;
+      }
 
-        const summary = box.querySelector('[data-summary]');
-        if (a === 1) {
-          bar.classList.add('is-ok');
-          summary.innerHTML = '<strong style="color:var(--state-ok);">આદર્શ સ્થિતિ (1st Attempt):</strong> સ્ટોર પ્રતિનિધિ સમયસર હાજર છે — કોઈ વધારાનો દંડ કે ડિલિવરી ખર્ચ નથી.';
-        } else {
-          bar.classList.add(a >= 3 ? 'is-danger' : 'is-warn');
-          summary.innerHTML = `<strong style="color:${a >= 3 ? 'var(--state-danger)' : 'var(--state-warn)'};">વધારાનો ખર્ચ (${a - 1} Extra Attempt):</strong> સ્ટોરની બેદરકારી કે સ્ટાફની ગેરહાજરીથી ડિલિવરી નિષ્ફળ જાય તો 2જા અને તે પછીના પ્રયત્નનો વધારાનો ખર્ચ સંબંધિત સ્ટોરને ભોગવવો પડશે.`;
-        }
-      };
-      inp.addEventListener('input', () => {
-        playClick();
-        update();
+      box.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [key, deltaStr] = btn.dataset.step.split(':');
+          const delta = Number(deltaStr);
+          if (key === 'expected') expected = Math.max(1, Math.min(18, expected + delta));
+          if (key === 'received') received = Math.max(0, Math.min(18, received + delta));
+          playClick();
+          renderVariance();
+        });
       });
-      update();
-    } else if (mode === 'days') {
-      const inp = box.querySelector('[data-input="days"]');
-      const update = () => {
-        const d = Number(inp.value);
-        box.querySelector('[data-val="days"]').textContent = `${d} દિવસ`;
-        const bar = box.querySelector('[data-bar="days"]');
-        bar.style.width = `${Math.max(8, (d / 7) * 100)}%`;
-        bar.classList.remove('is-ok', 'is-danger');
-        box.querySelector('[data-bar-txt="days"]').textContent = `${d} દિવસ`;
 
-        const summary = box.querySelector('[data-summary]');
-        if (d <= 2) {
-          bar.classList.add('is-ok');
-          summary.innerHTML = '<strong style="color:var(--state-ok);">સામાન્ય મર્યાદામાં (0–2 દિવસ):</strong> ટ્રાન્સફરની સ્થિતિ તપાસી રાખો — ડિલિવરી કન્ફર્મ થાય એટલે સિસ્ટમમાં તરત બંધ કરો.';
+      box.querySelector('[data-open-excel]')?.addEventListener('click', () => {
+        playClick();
+        openExcelModal(expected, received);
+      });
+
+      renderVariance();
+    } else if (mode === 'attempts') {
+      const cards = Array.from(box.querySelectorAll('[data-attempt]'));
+      const progress = box.querySelector('[data-route-progress]');
+      const summary = box.querySelector('[data-summary]');
+
+      function pickAttempt(n) {
+        cards.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.attempt) === n));
+        progress.style.width = `${n * 25}%`;
+        progress.classList.remove('is-ok', 'is-warn', 'is-danger');
+        summary.classList.remove('is-ok', 'is-warn', 'is-danger');
+
+        if (n === 1) {
+          progress.classList.add('is-ok');
+          summary.classList.add('is-ok');
+          summary.innerHTML = '<strong>આદર્શ ડિલિવરી:</strong> સ્ટાફ સમયસર હાજર — કોઈ વધારાનો દંડ કે ખર્ચ નથી.';
+        } else if (n === 2) {
+          progress.classList.add('is-warn');
+          summary.classList.add('is-warn');
+          summary.innerHTML = '<strong>2જો પ્રયત્ન — વધારાનો ખર્ચ લાગુ:</strong> બેદરકારી કે ગેરહાજરીથી ફરી ડિલિવરી થાય તો ખર્ચ સ્ટોરને ભોગવવો પડશે.';
         } else {
-          bar.classList.add('is-danger');
-          summary.innerHTML = '<strong style="color:var(--state-danger);">એસ્કેલેશન જરૂરી (2 દિવસથી વધુ!):</strong> Origin/Peer Store, Cluster/Area/Operations Managers અને <strong>Inventory Team</strong> ને તાત્કાલિક જાણ કરો અને નક્કી કરો કે માલ કલેક્શનની રાહમાં છે, ડિલિવરીમાં છે, કે મળી ગયો પણ સિસ્ટમમાં બંધ નથી થયો.';
+          progress.classList.add('is-danger');
+          summary.classList.add('is-danger');
+          summary.innerHTML = `<strong>${n}મો પ્રયત્ન — ગંભીર વિલંબ & વધારાનો ખર્ચ:</strong> તરત Cluster/Area/Ops Manager ને જાણ કરો!`;
         }
-      };
-      inp.addEventListener('input', update);
-      update();
+      }
+
+      cards.forEach((c) => {
+        c.addEventListener('click', () => {
+          const n = Number(c.dataset.attempt);
+          if (n >= 3) playSoftError();
+          else if (n === 1) playSuccess();
+          else playClick();
+          pickAttempt(n);
+        });
+      });
+      pickAttempt(1);
+    } else if (mode === 'days') {
+      const tiles = Array.from(box.querySelectorAll('[data-day]'));
+      const summary = box.querySelector('[data-summary]');
+
+      function pickDay(d) {
+        tiles.forEach((t) => t.classList.toggle('is-active', Number(t.dataset.day) === d));
+        summary.classList.remove('is-ok', 'is-warn', 'is-danger');
+
+        if (d <= 1) {
+          summary.classList.add('is-ok');
+          summary.innerHTML = `<strong>દિવસ ${d} — સામાન્ય:</strong> ટ્રાન્સફર ટ્રેક કરો અને ડિલિવરી થતાં સિસ્ટમમાં બંધ કરો.`;
+        } else if (d === 2) {
+          summary.classList.add('is-warn');
+          summary.innerHTML = `<strong>દિવસ 2 — અંતિમ મર્યાદા:</strong> આજે બંધ ન થાય તો તરત રિકન્સિલિયેશન ફોલો-અપ કરો.`;
+        } else {
+          summary.classList.add('is-danger');
+          summary.innerHTML = `<strong>દિવસ ${d === 5 ? '5+' : d} — એસ્કેલેશન ફરજિયાત!</strong> Origin/Peer Store, Managers & <strong>Inventory Team</strong> ને તરત જાણ કરો.`;
+        }
+      }
+
+      tiles.forEach((t) => {
+        t.addEventListener('click', () => {
+          const d = Number(t.dataset.day);
+          if (d >= 3) playSoftError();
+          else playClick();
+          pickDay(d);
+        });
+      });
+      pickDay(2);
     }
   });
 }

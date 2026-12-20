@@ -6,6 +6,7 @@ setSoundEnabled(saved.soundEnabled);
 
 export const state = {
   isOpen: false,
+  viewMode: 'cover', // 'cover' | 'popup' | 'read'
   pageIndex: saved.lastPage || 0,
   theme: saved.theme || 'encyclopedia',
   soundEnabled: saved.soundEnabled !== false,
@@ -14,7 +15,9 @@ export const state = {
   notes: saved.notes,
   completedChapters: saved.completedChapters,
   checkedItems: saved.checkedItems,
-  activeDrawer: null, // 'toc' | 'search' | 'notes' | 'glossary' | 'ios' | null
+  xp: saved.xp || 0,
+  foundRelics: saved.foundRelics || [],
+  activeDrawer: null, // 'toc' | 'search' | 'notes' | 'glossary' | 'trophies' | 'ios' | null
   activeGlossaryTerm: null,
   lastDirection: 'next'
 };
@@ -39,8 +42,28 @@ export function persistPrefs() {
     bookmarks: state.bookmarks,
     notes: state.notes,
     completedChapters: state.completedChapters,
-    checkedItems: state.checkedItems
+    checkedItems: state.checkedItems,
+    xp: state.xp,
+    foundRelics: state.foundRelics
   });
+}
+
+export function awardXP(amount) {
+  state.xp = Math.max(0, (state.xp || 0) + amount);
+  persistPrefs();
+  emitChange();
+  return state.xp;
+}
+
+export function unlockRelic(chapterId) {
+  if (state.foundRelics.includes(chapterId)) {
+    return false;
+  }
+  state.foundRelics = [...state.foundRelics, chapterId];
+  state.xp += 50;
+  persistPrefs();
+  emitChange();
+  return true;
 }
 
 export function toggleBookmark(pageIdx) {
