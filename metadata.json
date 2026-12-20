@@ -1,0 +1,6 @@
+{
+  "name": "Devansh SOP 3D Book",
+  "description": "Zero-dependency interactive 3D Gujarati book PWA for Shipment SOP training with infographics, calculators, checklists, and offline reading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

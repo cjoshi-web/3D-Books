@@ -1,0 +1,135 @@
+/* =====================================================================
+   Themes — Pure CSS Variables (Zero External Dependencies)
+   Default: encyclopedia (Colorful Encyclopedia)
+   Others:  cream (Warm Classic Paper) | dark (Modern Dark Desk)
+   ===================================================================== */
+
+:root,
+[data-theme="encyclopedia"] {
+  --desk-bg: radial-gradient(circle at 18% 12%, #d5efe9 0%, #e7f0f5 46%, #dce6ee 100%);
+  --desk-grid: rgba(15, 118, 110, 0.055);
+  --surface-paper: #fdfefe;
+  --surface-paper-alt: #f4f8f9;
+  --surface-subtle: #ecf3f4;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-glass-border: rgba(15, 23, 42, 0.1);
+
+  --ink-primary: #102027;
+  --ink-secondary: #374b54;
+  --ink-muted: #586e78;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(16, 32, 39, 0.1);
+  --border-strong: rgba(16, 32, 39, 0.2);
+
+  --accent-primary: #0f766e;
+  --accent-primary-hover: #0d5e58;
+  --accent-primary-soft: rgba(15, 118, 110, 0.1);
+  --accent-secondary: #0369a1;
+  --accent-secondary-soft: rgba(3, 105, 161, 0.1);
+  --accent-gold: #b45309;
+  --accent-gold-bg: #fef3c7;
+
+  --state-ok: #047857;
+  --state-ok-bg: #ecfdf5;
+  --state-warn: #b45309;
+  --state-warn-bg: #fffbeb;
+  --state-danger: #b91c1c;
+  --state-danger-bg: #fef2f2;
+
+  --book-cover-bg: linear-gradient(155deg, #0b5d56 0%, #0f766e 48%, #0c4a6e 100%);
+  --book-spine-bg: linear-gradient(90deg, #063d38 0%, #0b5d56 50%, #084a45 100%);
+  --book-edge-color: #ebe6db;
+  --book-edge-line: rgba(120, 110, 92, 0.26);
+  --book-ribbon: #dc2626;
+  --book-crease: rgba(16, 32, 39, 0.14);
+  --book-shadow: 0 32px 64px -20px rgba(15, 38, 46, 0.34), 0 12px 24px -10px rgba(15, 38, 46, 0.2);
+  --card-shadow: 0 6px 18px -10px rgba(16, 32, 39, 0.16);
+}
+
+[data-theme="cream"] {
+  --desk-bg: radial-gradient(circle at 22% 15%, #efe5d5 0%, #e4d6c0 55%, #d6c5ab 100%);
+  --desk-grid: rgba(92, 67, 42, 0.055);
+  --surface-paper: #fbf7ef;
+  --surface-paper-alt: #f3ecde;
+  --surface-subtle: #ebe1ce;
+  --surface-elevated: #fffcf5;
+  --surface-glass: rgba(251, 247, 239, 0.88);
+  --surface-glass-border: rgba(82, 58, 36, 0.14);
+
+  --ink-primary: #2a2118;
+  --ink-secondary: #4a3c2f;
+  --ink-muted: #6c5b4a;
+  --ink-inverse: #fffcf5;
+
+  --border-hairline: rgba(68, 49, 31, 0.13);
+  --border-strong: rgba(68, 49, 31, 0.24);
+
+  --accent-primary: #1e4d45;
+  --accent-primary-hover: #163a34;
+  --accent-primary-soft: rgba(30, 77, 69, 0.11);
+  --accent-secondary: #7c4a1d;
+  --accent-secondary-soft: rgba(124, 74, 29, 0.1);
+  --accent-gold: #9a6409;
+  --accent-gold-bg: #f6e7c4;
+
+  --state-ok: #1d6b47;
+  --state-ok-bg: #e7f3ec;
+  --state-warn: #92560a;
+  --state-warn-bg: #f9eed9;
+  --state-danger: #9f2222;
+  --state-danger-bg: #f8e5e5;
+
+  --book-cover-bg: linear-gradient(155deg, #273e37 0%, #1c312b 58%, #3c2c20 100%);
+  --book-spine-bg: linear-gradient(90deg, #162420 0%, #243832 50%, #192622 100%);
+  --book-edge-color: #e6dac4;
+  --book-edge-line: rgba(102, 82, 55, 0.28);
+  --book-ribbon: #9f2222;
+  --book-crease: rgba(42, 33, 24, 0.18);
+  --book-shadow: 0 34px 66px -20px rgba(42, 30, 18, 0.42), 0 12px 24px -10px rgba(42, 30, 18, 0.24);
+  --card-shadow: 0 6px 18px -10px rgba(42, 30, 18, 0.18);
+}
+
+[data-theme="dark"] {
+  --desk-bg: radial-gradient(circle at 20% 10%, #172330 0%, #0f1720 55%, #0b1118 100%);
+  --desk-grid: rgba(148, 163, 184, 0.055);
+  --surface-paper: #16202b;
+  --surface-paper-alt: #1c2836;
+  --surface-subtle: #223142;
+  --surface-elevated: #1e2b3a;
+  --surface-glass: rgba(20, 29, 40, 0.86);
+  --surface-glass-border: rgba(226, 232, 240, 0.12);
+
+  --ink-primary: #edf2f7;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --ink-inverse: #0f1720;
+
+  --border-hairline: rgba(226, 232, 240, 0.12);
+  --border-strong: rgba(226, 232, 240, 0.24);
+
+  --accent-primary: #2dd4bf;
+  --accent-primary-hover: #5eead4;
+  --accent-primary-soft: rgba(45, 212, 191, 0.14);
+  --accent-secondary: #38bdf8;
+  --accent-secondary-soft: rgba(56, 189, 248, 0.14);
+  --accent-gold: #fbbf24;
+  --accent-gold-bg: rgba(251, 191, 36, 0.14);
+
+  --state-ok: #34d399;
+  --state-ok-bg: rgba(16, 185, 129, 0.14);
+  --state-warn: #fbbf24;
+  --state-warn-bg: rgba(245, 158, 11, 0.14);
+  --state-danger: #f87171;
+  --state-danger-bg: rgba(239, 68, 68, 0.15);
+
+  --book-cover-bg: linear-gradient(155deg, #0f2933 0%, #113844 50%, #0d2238 100%);
+  --book-spine-bg: linear-gradient(90deg, #091820 0%, #112a36 50%, #091820 100%);
+  --book-edge-color: #2b3847;
+  --book-edge-line: rgba(148, 163, 184, 0.24);
+  --book-ribbon: #f59e0b;
+  --book-crease: rgba(0, 0, 0, 0.45);
+  --book-shadow: 0 36px 70px -18px rgba(0, 0, 0, 0.65), 0 14px 28px -10px rgba(0, 0, 0, 0.5);
+  --card-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
+}

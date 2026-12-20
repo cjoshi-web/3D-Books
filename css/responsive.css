@@ -1,0 +1,134 @@
+/* =====================================================================
+   Responsive Layout: Desktop 2-Page Spread & Mobile Single-Page Swipe
+   Enforces >= 44px mobile touch targets & <= 15% sticky chrome cap
+   ===================================================================== */
+
+@media (max-width: 1024px) {
+  .book-nav-edge.prev {
+    left: 6px;
+  }
+  .book-nav-edge.next {
+    right: 6px;
+  }
+}
+
+@media (max-width: 959px) {
+  .topbar {
+    padding: 8px 14px;
+    height: 50px;
+  }
+
+  .topbar-nav {
+    display: none;
+  }
+
+  .book-stage {
+    padding: 10px 10px 76px;
+    justify-content: flex-start;
+  }
+
+  .cover-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .hardcover-3d {
+    max-width: 280px;
+    transform: rotateY(-8deg) rotateX(2deg);
+  }
+
+  .cover-intro {
+    align-items: center;
+  }
+
+  .cover-stats {
+    justify-content: center;
+  }
+
+  .cover-actions {
+    justify-content: center;
+  }
+
+  /* Switch open book to clean single-page tactile view on mobile */
+  .book-binding {
+    grid-template-columns: 1fr;
+    height: calc(100dvh - 134px);
+    min-height: 440px;
+  }
+
+  .book-page.right,
+  .book-crease,
+  .book-stack,
+  .book-flip-sheet,
+  .corner-curl {
+    display: none;
+  }
+
+  .book-page.left {
+    border-radius: 13px;
+  }
+
+  .page-header,
+  .page-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .page-scroll {
+    padding: 14px 16px 20px;
+  }
+
+  .book-nav-edge {
+    display: none;
+  }
+
+  .flip-grid,
+  .timeline-grid,
+  .draft-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-toolbar {
+    bottom: 8px;
+    padding: 4px 6px;
+    gap: 2px;
+    border-radius: 14px;
+    width: calc(100vw - 16px);
+    justify-content: space-between;
+  }
+
+  .toolbar-progress,
+  .toolbar-sep.hide-mobile,
+  .theme-segmented.hide-mobile {
+    display: none;
+  }
+
+  .btn-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .mobile-page-counter {
+    display: inline-flex !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+}
+
+.mobile-page-counter {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .flow-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .calc-bar-row {
+    grid-template-columns: 80px 1fr 40px;
+  }
+}

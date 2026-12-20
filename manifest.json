@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "શિપમેન્ટ SOP 3D માર્ગદર્શિકા",
+  "short_name": "SOP પુસ્તક",
+  "description": "સ્ટોર શિપમેન્ટ SOP શીખવા માટે ઓફલાઇન, ઇન્ટરેક્ટિવ 3D ગુજરાતી પુસ્તક.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f766e",
+  "background_color": "#e8f3f1",
+  "lang": "gu",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

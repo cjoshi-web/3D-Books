@@ -1,0 +1,87 @@
+import { loadSavedState, saveState } from './storage.js';
+import { setSoundEnabled } from './sound.js';
+
+const saved = loadSavedState();
+setSoundEnabled(saved.soundEnabled);
+
+export const state = {
+  isOpen: false,
+  pageIndex: saved.lastPage || 0,
+  theme: saved.theme || 'encyclopedia',
+  soundEnabled: saved.soundEnabled !== false,
+  fontScaleIndex: typeof saved.fontScaleIndex === 'number' ? saved.fontScaleIndex : 1,
+  bookmarks: saved.bookmarks,
+  notes: saved.notes,
+  completedChapters: saved.completedChapters,
+  checkedItems: saved.checkedItems,
+  activeDrawer: null, // 'toc' | 'search' | 'notes' | 'glossary' | 'ios' | null
+  activeGlossaryTerm: null,
+  lastDirection: 'next'
+};
+
+const listeners = new Set();
+
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export function emitChange() {
+  listeners.forEach((fn) => fn(state));
+}
+
+export function persistPrefs() {
+  saveState({
+    theme: state.theme,
+    soundEnabled: state.soundEnabled,
+    fontScaleIndex: state.fontScaleIndex,
+    lastPage: state.pageIndex,
+    bookmarks: state.bookmarks,
+    notes: state.notes,
+    completedChapters: state.completedChapters,
+    checkedItems: state.checkedItems
+  });
+}
+
+export function toggleBookmark(pageIdx) {
+  const exists = state.bookmarks.includes(pageIdx);
+  if (exists) {
+    state.bookmarks = state.bookmarks.filter((n) => n !== pageIdx);
+  } else {
+    state.bookmarks = [...state.bookmarks, pageIdx].sort((a, b) => a - b);
+  }
+  persistPrefs();
+  emitChange();
+  return !exists;
+}
+
+export function toggleChapterDone(chapterId) {
+  const exists = state.completedChapters.includes(chapterId);
+  if (exists) {
+    state.completedChapters = state.completedChapters.filter((id) => id !== chapterId);
+  } else {
+    state.completedChapters = [...state.completedChapters, chapterId];
+  }
+  persistPrefs();
+  emitChange();
+  return !exists;
+}
+
+export function setNote(pageIdx, text) {
+  const clean = text.trim();
+  if (clean) {
+    state.notes[pageIdx] = clean;
+  } else {
+    delete state.notes[pageIdx];
+  }
+  persistPrefs();
+}
+
+export function setChecklistTick(key, checked) {
+  if (checked) {
+    state.checkedItems[key] = true;
+  } else {
+    delete state.checkedItems[key];
+  }
+  persistPrefs();
+}
