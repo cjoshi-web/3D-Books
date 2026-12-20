@@ -1,4 +1,5 @@
-import { BOOK_CONFIG } from './core/config.js';
+import { BOOK_CONFIG, getBookThemeMeta } from './core/config.js';
+import { LANGUAGES, normalizeLang, t } from './core/i18n.js';
 import { icon } from './core/icons.js';
 import { state, persistPrefs } from './core/state.js';
 import {
@@ -14,35 +15,41 @@ import { initPWA } from './core/pwa.js';
 import { createBookEngine } from './engine/bookEngine.js';
 import { createPopupBook3D } from './engine/popupBook3D.js';
 import { setClayTheme } from './engine/clayPopup.js';
-import { renderTopBar, renderToolbar, renderDrawer, buildSearchIndex, closeToolsPopover } from './engine/toolbar.js';
+import { renderTopBar, renderToolbar, renderDrawer, buildSearchIndex, closeToolsPopover, closeStylePopover } from './engine/toolbar.js';
+
+import { getChapters } from '../content/book-index.js';
 
 let popup3D = null;
 
 function playChapterSurpriseSound(chKey) {
-  if (chKey === 'ch-04' || chKey === 'intro') playShipHorn();
-  else if (chKey === 'ch-06' || chKey === 'ch-07') playTruckHonk();
-  else if (chKey === 'ch-02') playStampThud();
-  else if (chKey === 'ch-09') playSuccess();
+  if (chKey === 'ch-08' || chKey === 'ch-11') playShipHorn();
+  else if (chKey === 'ch-03' || chKey === 'ch-06') playTruckHonk();
+  else if (chKey === 'ch-02' || chKey === 'ch-10') playStampThud();
+  else if (chKey === 'intro' || chKey === 'ch-09' || chKey === 'ch-12') playSuccess();
   else playRadarPing();
 }
 
 function getChapterKeyForPage(pageIdx) {
-  if (pageIdx < 2) return 'intro';
-  const chNum = Math.floor((pageIdx - 2) / 2) + 1;
-  return `ch-${String(Math.min(9, Math.max(1, chNum))).padStart(2, '0')}`;
+  const chapters = getChapters(state.lang);
+  let cursor = 0;
+  for (const ch of chapters) {
+    const count = ch.spreads ? ch.spreads.length * 2 : 2;
+    if (pageIdx < cursor + count) return ch.id;
+    cursor += count;
+  }
+  return chapters[0]?.id || 'intro';
 }
 
 function applyTheme(themeId) {
-  state.theme = themeId;
-  document.documentElement.setAttribute('data-theme', themeId);
-  popup3D?.setTheme(themeId);
-  setClayTheme(themeId);
+  const meta = getBookThemeMeta(themeId);
+  state.theme = meta.id;
+  document.documentElement.setAttribute('data-theme', meta.id);
+  document.documentElement.setAttribute('data-theme-tone', meta.tone);
+  popup3D?.setTheme(meta.id);
+  setClayTheme(meta.id);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute(
-      'content',
-      themeId === 'dark' ? '#0a1426' : themeId === 'vintage' ? '#121319' : themeId === 'cream' ? '#cfbfb0' : '#2c7ec1'
-    );
+    metaTheme.setAttribute('content', meta.themeColor);
   }
   persistPrefs();
 }
@@ -67,7 +74,7 @@ function renderGlossaryPopup(root, entry, onClose) {
     <div class="glossary-popup" role="dialog" aria-label="${entry.term}">
       <div class="glossary-popup-head">
         <strong style="color:var(--accent-primary); font-size:0.94rem;">${entry.term}</strong>
-        <button type="button" class="btn-icon" style="width:30px;height:30px;" id="gl-close" aria-label="બંધ કરો">${icon('x', 16)}</button>
+        <button type="button" class="btn-icon" style="width:30px;height:30px;" id="gl-close" aria-label="${t(state.lang, 'close')}">${icon('x', 16)}</button>
       </div>
       <div style="font-size:0.88rem; color:var(--ink-secondary); line-height:1.58;">${entry.short}</div>
     </div>
@@ -80,12 +87,12 @@ function boot() {
   if (!root) return;
 
   root.innerHTML = `
-    <div id="magic-canvas-host" aria-label="ઇન્ટરેક્ટિવ 3D પોપ-અપ પુસ્તક"></div>
+    <div id="magic-canvas-host" aria-label="${t(state.lang, 'canvasAria')}"></div>
     <div class="app-shell">
       <header class="topbar" id="app-topbar"></header>
-      <div id="offline-banner" class="offline-banner hidden">ઓફલાઇન મોડ — સાચવેલું પુસ્તક ખૂલી રહ્યું છે</div>
+      <div id="offline-banner" class="offline-banner hidden">${t(state.lang, 'offlineBanner')}</div>
       <main class="book-stage" id="book-stage"></main>
-      <nav class="reader-toolbar hidden" id="reader-toolbar" aria-label="વાંચન ટૂલબાર"></nav>
+      <nav class="reader-toolbar hidden" id="reader-toolbar" aria-label="${t(state.lang, 'toolbarAria')}"></nav>
       <div id="drawer-root"></div>
       <div id="glossary-popup-root"></div>
     </div>
@@ -127,11 +134,44 @@ function boot() {
     popup3D?.setMode(mode);
   };
 
+  const syncDocumentLang = () => {
+    const meta = LANGUAGES.find((l) => l.id === state.lang) || LANGUAGES[0];
+    document.documentElement.lang = meta.htmlLang;
+    document.title = t(state.lang, 'docTitle');
+    offlineBanner.textContent = t(state.lang, 'offlineBanner');
+    canvasHost?.setAttribute('aria-label', t(state.lang, 'canvasAria'));
+    toolbarEl?.setAttribute('aria-label', t(state.lang, 'toolbarAria'));
+  };
+
+  const applyLanguage = (langId, opts = {}) => {
+    const next = normalizeLang(langId);
+    if (next === state.lang && !opts.force) return;
+    state.lang = next;
+    persistPrefs();
+    syncDocumentLang();
+    engine?.rebuildPages();
+    searchIndex = buildSearchIndex(next);
+    popup3D?.setLanguage(next, engine?.getTitleForPage(state.pageIndex, next));
+    if (state.activeGlossaryTerm) {
+      state.activeGlossaryTerm = null;
+      renderGlossaryPopup(glossaryRoot, null, () => {});
+    }
+    engine?.render(null, { noStagger: true });
+    if (state.activeDrawer) {
+      renderDrawer(drawerRoot, engine, searchIndex, callbacks);
+    }
+    if (!opts.silent) {
+      playClick();
+      showToast(t(next, 'langSwitched'));
+    }
+  };
+
   const syncChrome = () => {
     syncModeClasses();
     renderTopBar(topbarEl, {
       onGoHome: () => engine.closeToCover(),
       onOpenDrawer: openDrawer,
+      onSetLang: applyLanguage,
       onToggle3D: () => {
         if (state.viewMode === 'read') engine.showPopupMode();
         else if (state.viewMode === 'popup') engine.showReadMode();
@@ -150,6 +190,7 @@ function boot() {
     onCloseDrawer: closeDrawer,
     onOpenGlossary: openGlossary,
     onToast: showToast,
+    onSetLang: applyLanguage,
     onMagicBurst: (strength) => popup3D?.burst(strength),
     on3DFlip: (dir, pageIdx, titleText) => {
       popup3D?.flipPage(dir, getChapterKeyForPage(pageIdx), titleText);
@@ -168,6 +209,7 @@ function boot() {
   // Mount real local Three.js Floating 3D Paper-Cut Pop-Up Book!
   popup3D = createPopupBook3D(canvasHost, {
     initialTheme: state.theme,
+    initialLang: state.lang,
     onBookClickOpen: () => {
       playMagicOpen();
       engine?.openToPopup(state.pageIndex > 0 ? state.pageIndex : 0);
@@ -178,17 +220,19 @@ function boot() {
   });
 
   applyTheme(state.theme);
+  syncDocumentLang();
   const scale = BOOK_CONFIG.fontScales[state.fontScaleIndex] || 1;
   document.documentElement.style.setProperty('--reader-font-scale', String(scale));
 
   engine = createBookEngine(stageEl, callbacks);
-  searchIndex = buildSearchIndex(engine.pages);
+  searchIndex = buildSearchIndex(state.lang);
   engine.render(null);
 
   window.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea')) return;
     if (e.key === 'Escape') {
       closeToolsPopover();
+      closeStylePopover();
       document.querySelector('#excel-modal-backdrop')?.remove();
       if (state.activeDrawer) closeDrawer();
       if (state.activeGlossaryTerm) openGlossary(null);
@@ -208,6 +252,13 @@ function boot() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tools-popover') && !e.target.closest('#tl-more')) {
       closeToolsPopover();
+    }
+    if (
+      !e.target.closest('#style-gallery-popover') &&
+      !e.target.closest('#tl-style-btn') &&
+      !e.target.closest('#cover-style-btn')
+    ) {
+      closeStylePopover();
     }
   });
 

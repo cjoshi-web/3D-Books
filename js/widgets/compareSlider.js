@@ -1,3 +1,6 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
+
 export function renderCompareSlider(block, blockId) {
   const beforeItems = block.before.points.map((p) => `<li>${p}</li>`).join('');
   const afterItems = block.after.points.map((p) => `<li>${p}</li>`).join('');
@@ -21,9 +24,9 @@ export function renderCompareSlider(block, blockId) {
         </div>
       </div>
       <div class="compare-range-row">
-        <span>ખોટી રીત</span>
-        <input type="range" min="0" max="100" value="50" data-compare-range="${blockId}" aria-label="સરખામણી સ્લાઇડર" />
-        <span>સાચી રીત</span>
+        <span>${t(state.lang, 'incorrect')}</span>
+        <input type="range" min="0" max="100" value="50" data-compare-range="${blockId}" aria-label="${t(state.lang, 'compareSliderAria')}" />
+        <span>${t(state.lang, 'correct')}</span>
       </div>
     </div>
   `;

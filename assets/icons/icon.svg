@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#0f766e"/>
-  <path d="M22 36L60 48V94L22 82V36Z" fill="#ffffff"/>
-  <path d="M106 36L68 48V94L106 82V36Z" fill="#f8fafc"/>
-  <path d="M60 48H68V94H60V48Z" fill="#f59e0b"/>
-  <rect x="31" y="53" width="20" height="22" rx="3" fill="#f59e0b"/>
-  <path d="M79 44H91V76L85 70L79 76V44Z" fill="#f59e0b"/>
-  <path d="M18 82L60 95H68L110 82V89L68 102H60L18 89V82Z" fill="#d97706"/>
+  <rect width="128" height="128" rx="28" fill="#0b1d2e"/>
+  <path d="M20 34L60 47V96L20 83V34Z" fill="#f8fafc"/>
+  <path d="M108 34L68 47V96L108 83V34Z" fill="#e2e8f0"/>
+  <path d="M60 47H68V96H60V47Z" fill="#f59e0b"/>
+  <!-- Broken golden chain emblem representing breaking the job trap -->
+  <rect x="28" y="54" width="22" height="11" rx="5.5" stroke="#d97706" stroke-width="3.5" fill="none"/>
+  <rect x="78" y="54" width="22" height="11" rx="5.5" stroke="#d97706" stroke-width="3.5" fill="none"/>
+  <path d="M64 36L66.5 44L74 44.5L68 49.5L70 57L64 52.5L58 57L60 49.5L54 44.5L61.5 44Z" fill="#fef08a"/>
+  <path d="M16 83L60 97H68L112 83V90L68 104H60L16 90V83Z" fill="#f59e0b"/>
 </svg>

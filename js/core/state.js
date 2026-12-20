@@ -1,19 +1,37 @@
 import { loadSavedState, saveState } from './storage.js';
 import { setSoundEnabled } from './sound.js';
+import { normalizeLang } from './i18n.js';
 
 const saved = loadSavedState();
 setSoundEnabled(saved.soundEnabled);
 
+const VALID_CHAPTER_IDS = new Set([
+  'intro',
+  'ch-01',
+  'ch-02',
+  'ch-03',
+  'ch-04',
+  'ch-05',
+  'ch-06',
+  'ch-07',
+  'ch-08',
+  'ch-09',
+  'ch-10',
+  'ch-11',
+  'ch-12'
+]);
+
 export const state = {
   isOpen: false,
   viewMode: 'cover', // 'cover' | 'popup' | 'read'
-  pageIndex: saved.lastPage || 0,
+  lang: normalizeLang(saved.lang),
+  pageIndex: typeof saved.lastPage === 'number' && saved.lastPage >= 0 ? saved.lastPage : 0,
   theme: saved.theme || 'encyclopedia',
   soundEnabled: saved.soundEnabled !== false,
   fontScaleIndex: typeof saved.fontScaleIndex === 'number' ? saved.fontScaleIndex : 1,
-  bookmarks: saved.bookmarks,
+  bookmarks: (saved.bookmarks || []).filter((p) => typeof p === 'number' && p >= 0),
   notes: saved.notes,
-  completedChapters: saved.completedChapters,
+  completedChapters: (saved.completedChapters || []).filter((id) => VALID_CHAPTER_IDS.has(id)),
   checkedItems: saved.checkedItems,
   xp: saved.xp || 0,
   foundRelics: saved.foundRelics || [],
@@ -35,6 +53,7 @@ export function emitChange() {
 
 export function persistPrefs() {
   saveState({
+    lang: state.lang,
     theme: state.theme,
     soundEnabled: state.soundEnabled,
     fontScaleIndex: state.fontScaleIndex,

@@ -134,6 +134,204 @@ export const THEME_VISUALS = {
     exposure: 1.1,
     showTextOnPage: true,
     darkStudio: true
+  },
+  // #5 Sakura: Japanese Washi Stationery & Morning Blossom Studio
+  sakura: {
+    skyTop: '#eab8c6',
+    skyMid: '#f2cdd6',
+    skyBottom: '#f8e4ea',
+    backdropGlow: '#fff0f4',
+    desk: '#e6bcc7',
+    fog: '#f0cad3',
+    pageTop: '#fef7f9',
+    pageAlt: '#f4e3e8',
+    pageEdge: '#f0dce2',
+    pageLine: 'rgba(158, 56, 88, 0.22)',
+    ink: '#3a1d28',
+    inkSoft: 'rgba(74, 38, 52, 0.56)',
+    accent: '#b02e56',
+    accent2: '#d4899e',
+    coverColor: '#7a2240',
+    coverRim: '#ecc1a1',
+    ribbon: '#d4899e',
+    cloudColor: '#fff5f7',
+    cloudFlat: false,
+    moteColor: '#ffd6e2',
+    keyColor: '#fff3f0',
+    keyIntensity: 2.35,
+    rimColor: '#ffc4d4',
+    rimIntensity: 0.9,
+    hemiSky: '#ffeef3',
+    hemiGround: '#a87082',
+    hemiIntensity: 1.05,
+    exposure: 1.04,
+    showTextOnPage: true,
+    darkStudio: false
+  },
+  // #6 Botanical: Sunlit Greenhouse Mist & Heritage Emerald Folio
+  emerald: {
+    skyTop: '#a8cbb2',
+    skyMid: '#c4dccb',
+    skyBottom: '#e0ede2',
+    backdropGlow: '#f0f7f1',
+    desk: '#a9cbb3',
+    fog: '#c4dccb',
+    pageTop: '#f5faf5',
+    pageAlt: '#e4efe5',
+    pageEdge: '#d7e3d5',
+    pageLine: 'rgba(25, 92, 62, 0.22)',
+    ink: '#172b20',
+    inkSoft: 'rgba(23, 43, 32, 0.56)',
+    accent: '#196846',
+    accent2: '#c4963a',
+    coverColor: '#164430',
+    coverRim: '#d9b560',
+    ribbon: '#b5842a',
+    cloudColor: '#f3f9f3',
+    cloudFlat: false,
+    moteColor: '#f4e3a8',
+    keyColor: '#fff7e5',
+    keyIntensity: 2.3,
+    rimColor: '#b7e5c5',
+    rimIntensity: 0.85,
+    hemiSky: '#e8f5eb',
+    hemiGround: '#436950',
+    hemiIntensity: 1.02,
+    exposure: 1.03,
+    showTextOnPage: true,
+    darkStudio: false
+  },
+  // #7 Obsidian: Architectural OLED Gallery Spotlight & Brushed Gold
+  obsidian: {
+    skyTop: '#060607',
+    skyMid: '#0e0e11',
+    skyBottom: '#18181d',
+    backdropGlow: '#31291e',
+    desk: '#111114',
+    fog: '#101013',
+    pageTop: '#1d1d22',
+    pageAlt: '#141418',
+    pageEdge: '#2e2d33',
+    pageLine: 'rgba(220, 168, 87, 0.26)',
+    ink: '#efeee9',
+    inkSoft: 'rgba(230, 224, 210, 0.6)',
+    accent: '#dca857',
+    accent2: '#e8bf74',
+    coverColor: '#1e1d21',
+    coverRim: '#dca857',
+    ribbon: '#dca857',
+    cloudColor: '#5c5b63',
+    cloudFlat: true,
+    moteColor: '#f0ca82',
+    keyColor: '#ffecd0',
+    keyIntensity: 2.85,
+    rimColor: '#c9d4e0',
+    rimIntensity: 0.78,
+    hemiSky: '#4a4640',
+    hemiGround: '#0a0a0c',
+    hemiIntensity: 0.56,
+    exposure: 1.1,
+    showTextOnPage: true,
+    darkStudio: true
+  },
+  // #8 Glacier: Scandinavian Winter Skylight & Arctic Linen Book
+  nordic: {
+    skyTop: '#93b9dc',
+    skyMid: '#b8d2ea',
+    skyBottom: '#dce9f5',
+    backdropGlow: '#f2f7fc',
+    desk: '#a9c7e2',
+    fog: '#bfd6ea',
+    pageTop: '#f8fbff',
+    pageAlt: '#e4edf7',
+    pageEdge: '#d8e4f0',
+    pageLine: 'rgba(28, 91, 166, 0.22)',
+    ink: '#132438',
+    inkSoft: 'rgba(19, 36, 56, 0.54)',
+    accent: '#1c5ba6',
+    accent2: '#14849a',
+    coverColor: '#1d456b',
+    coverRim: '#c9dcf0',
+    ribbon: '#3888cc',
+    cloudColor: '#ffffff',
+    cloudFlat: false,
+    moteColor: '#e4f2ff',
+    keyColor: '#f4f9ff',
+    keyIntensity: 2.38,
+    rimColor: '#a6d4ff',
+    rimIntensity: 0.96,
+    hemiSky: '#e8f3ff',
+    hemiGround: '#4a6b8c',
+    hemiIntensity: 1.06,
+    exposure: 1.05,
+    showTextOnPage: true,
+    darkStudio: false
+  },
+  // #9 Aurora: Twilight Polar Sky & Soft Mint-Iris Glow
+  aurora: {
+    skyTop: '#090d21',
+    skyMid: '#131d40',
+    skyBottom: '#1c3556',
+    backdropGlow: '#205d67',
+    desk: '#0d142c',
+    fog: '#142042',
+    pageTop: '#1f2747',
+    pageAlt: '#151b35',
+    pageEdge: '#2e3a61',
+    pageLine: 'rgba(75, 227, 193, 0.24)',
+    ink: '#eef2ff',
+    inkSoft: 'rgba(210, 225, 255, 0.62)',
+    accent: '#4be3c1',
+    accent2: '#a594f9',
+    coverColor: '#25265c',
+    coverRim: '#62e7c9',
+    ribbon: '#4be3c1',
+    cloudColor: '#768db8',
+    cloudFlat: false,
+    moteColor: '#7cf2d8',
+    keyColor: '#dfe9ff',
+    keyIntensity: 2.15,
+    rimColor: '#4be3c1',
+    rimIntensity: 1.02,
+    hemiSky: '#3b578f',
+    hemiGround: '#0d132b',
+    hemiIntensity: 0.74,
+    exposure: 1.12,
+    showTextOnPage: true,
+    darkStudio: true
+  },
+  // #10 Oasis: Arabian Desert Golden Hour & Muscat Terracotta
+  sunset: {
+    skyTop: '#cc8962',
+    skyMid: '#e6b28c',
+    skyBottom: '#f6d8bc',
+    backdropGlow: '#ffe9cf',
+    desk: '#d99e77',
+    fog: '#e6b894',
+    pageTop: '#fdf7ef',
+    pageAlt: '#f2e4d3',
+    pageEdge: '#e6d3be',
+    pageLine: 'rgba(181, 71, 28, 0.22)',
+    ink: '#301c11',
+    inkSoft: 'rgba(64, 36, 22, 0.56)',
+    accent: '#b5471c',
+    accent2: '#1e5c7a',
+    coverColor: '#8f381b',
+    coverRim: '#f0c574',
+    ribbon: '#1e5c7a',
+    cloudColor: '#fff2e4',
+    cloudFlat: false,
+    moteColor: '#ffe09a',
+    keyColor: '#ffdfb0',
+    keyIntensity: 2.65,
+    rimColor: '#ffbe82',
+    rimIntensity: 0.92,
+    hemiSky: '#ffe8d2',
+    hemiGround: '#825034',
+    hemiIntensity: 0.98,
+    exposure: 1.05,
+    showTextOnPage: true,
+    darkStudio: false
   }
 };
 
@@ -334,8 +532,9 @@ export function createSpreadPageTexture(themeId, side, title = '', subtitle = ''
   ctx.fillRect(0, 0, 512, 640);
 
   // Subtle decorative gilded/ink inner frame
-  ctx.strokeStyle = themeId === 'vintage' ? 'rgba(217,164,65,0.46)' : p.pageLine;
-  ctx.lineWidth = themeId === 'vintage' ? 2.5 : 1.5;
+  const isGilded = themeId === 'vintage' || themeId === 'obsidian';
+  ctx.strokeStyle = isGilded ? 'rgba(220,168,87,0.48)' : p.pageLine;
+  ctx.lineWidth = isGilded ? 2.5 : 1.5;
   ctx.strokeRect(22, 22, 468, 596);
 
   // Delicate compass or ripple watermark in center margin
@@ -364,7 +563,7 @@ export function createSpreadPageTexture(themeId, side, title = '', subtitle = ''
     } else if (side === 'right') {
       ctx.fillStyle = p.inkSoft;
       ctx.font = 'italic 600 20px sans-serif';
-      ctx.fillText(subtitle || '3D ઇન્ટરેક્ટિવ પોપ-અપ વિશ્વ', 256, 558);
+      ctx.fillText(subtitle || 'Interactive 3D Pop-Up World', 256, 558);
       if (pageNum) {
         ctx.fillStyle = p.accent2;
         ctx.font = 'bold 18px sans-serif';
@@ -378,9 +577,9 @@ export function createSpreadPageTexture(themeId, side, title = '', subtitle = ''
     ctx.fillText(pageNum, side === 'left' ? 42 : 470, 596);
   }
 
-  // Subtle corner flourish when vintage
-  if (themeId === 'vintage') {
-    ctx.strokeStyle = 'rgba(217,164,65,0.5)';
+  // Subtle corner flourish when vintage or obsidian
+  if (themeId === 'vintage' || themeId === 'obsidian') {
+    ctx.strokeStyle = themeId === 'obsidian' ? 'rgba(220,168,87,0.42)' : 'rgba(217,164,65,0.5)';
     ctx.lineWidth = 1.6;
     ctx.strokeRect(30, 30, 452, 580);
   }
@@ -388,113 +587,82 @@ export function createSpreadPageTexture(themeId, side, title = '', subtitle = ''
   return configureTex(c, true, maxAniso);
 }
 
-// Plush rounded hardcover book front artwork (crimson/gold storybook edition!)
-export function createBookCoverTexture(themeId, title, kicker, maxAniso = 4) {
-  const p = THEME_VISUALS[themeId] || THEME_VISUALS.encyclopedia;
+let cachedPdfCoverImg = null;
+let cachedPdfCoverPromise = null;
+
+function getPdfCoverImage() {
+  if (cachedPdfCoverImg && cachedPdfCoverImg.complete && cachedPdfCoverImg.naturalWidth > 0) {
+    return Promise.resolve(cachedPdfCoverImg);
+  }
+  if (!cachedPdfCoverPromise) {
+    cachedPdfCoverPromise = new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        cachedPdfCoverImg = img;
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+      img.src = './assets/images/cover-pdf.png';
+    });
+  }
+  return cachedPdfCoverPromise;
+}
+
+function drawPdfCoverOnCanvas(ctx, img) {
+  ctx.save();
+  ctx.fillStyle = '#05111d';
+  ctx.fillRect(0, 0, 768, 1024);
+
+  // Center-crop to preserve exact typography aspect ratio without stretching
+  const scale = Math.max(768 / img.naturalWidth, 1024 / img.naturalHeight);
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+  const dx = (768 - drawW) / 2;
+  const dy = (1024 - drawH) / 2;
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+
+  // Subtle physical hardcover spine hinge crease along left edge
+  const sg = ctx.createLinearGradient(0, 0, 56, 0);
+  sg.addColorStop(0, 'rgba(0,0,0,0.48)');
+  sg.addColorStop(0.55, 'rgba(0,0,0,0.12)');
+  sg.addColorStop(0.75, 'rgba(255,240,200,0.12)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, 56, 1024);
+  ctx.restore();
+}
+
+// Exact PDF book cover artwork mapped cleanly onto the 3D hardcover face
+export function createBookCoverTexture(themeId, title, kicker, maxAniso = 4, ctaText = '✦  Click to Open 3D Book  ✦') {
+  void themeId;
+  void title;
+  void kicker;
+  void ctaText;
   const c = document.createElement('canvas');
   c.width = 768;
   c.height = 1024;
   const ctx = c.getContext('2d');
 
-  const g = ctx.createLinearGradient(0, 0, 768, 1024);
-  g.addColorStop(0, p.coverColor);
-  g.addColorStop(1, '#1a1114');
+  // Crisp midnight fallback matching PDF cover palette while image decodes
+  const g = ctx.createLinearGradient(0, 0, 0, 1024);
+  g.addColorStop(0, '#071422');
+  g.addColorStop(1, '#030a12');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 768, 1024);
 
-  // Subtle velvet/linen micro-weave
-  let seed = 3921;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  for (let i = 0; i < 4200; i++) {
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,245,220,0.04)' : 'rgba(0,0,0,0.055)';
-    ctx.fillRect(rand() * 768, rand() * 1024, 2 + rand() * 5, 1 + rand() * 2);
-  }
-
-  // Embossed spine hinge crease
-  const sg = ctx.createLinearGradient(0, 0, 74, 0);
-  sg.addColorStop(0, 'rgba(0,0,0,0.5)');
-  sg.addColorStop(0.55, 'rgba(0,0,0,0.14)');
-  sg.addColorStop(0.7, 'rgba(255,240,200,0.18)');
-  sg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = sg;
-  ctx.fillRect(0, 0, 74, 1024);
-
-  // Double gold foil border
-  ctx.strokeStyle = p.coverRim;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(58, 52, 656, 920);
-  ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.78;
-  ctx.strokeRect(76, 70, 620, 884);
-  ctx.globalAlpha = 1;
-
-  // Center circular gold-trimmed medallion frame
-  ctx.save();
-  ctx.translate(388, 392);
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.beginPath();
-  ctx.arc(0, 0, 152, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = p.coverRim;
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  // Compass rays around medallion
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 152, Math.sin(a) * 152);
-    ctx.lineTo(Math.cos(a) * (i % 3 === 0 ? 178 : 165), Math.sin(a) * (i % 3 === 0 ? 178 : 165));
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // Crisp gold-foil title text
-  ctx.textAlign = 'center';
-  ctx.fillStyle = p.coverRim;
-  ctx.font = '700 28px sans-serif';
-  ctx.fillText(kicker || 'Central Logistics · Oman', 388, 676);
-
-  ctx.fillStyle = '#fff9eb';
-  ctx.font = 'bold 58px sans-serif';
-  const words = (title || 'શિપમેન્ટ SOP માર્ગદર્શિકા').split(' ');
-  if (words.length >= 2) {
-    ctx.fillText(words.slice(0, 2).join(' '), 388, 760);
-    ctx.fillText(words.slice(2).join(' ') || '3D પુસ્તક', 388, 834);
-  } else {
-    ctx.fillText(title, 388, 792);
-  }
-
-  ctx.fillStyle = p.coverRim;
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('✦  3D પોપ-અપ ક્લિક કરો  ✦', 388, 910);
-
   const tex = configureTex(c, true, maxAniso);
 
-  // Layer the existing crisp aerial cover art inside the circular medallion
-  const img = new Image();
-  img.onload = () => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(388, 392, 144, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    const s = Math.max(288 / img.width, 288 / img.height);
-    const dw = img.width * s;
-    const dh = img.height * s;
-    ctx.drawImage(img, 388 - dw / 2, 392 - dh / 2, dw, dh);
-    ctx.restore();
-    ctx.strokeStyle = p.coverRim;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(388, 392, 145, 0, Math.PI * 2);
-    ctx.stroke();
+  if (cachedPdfCoverImg && cachedPdfCoverImg.complete && cachedPdfCoverImg.naturalWidth > 0) {
+    drawPdfCoverOnCanvas(ctx, cachedPdfCoverImg);
     tex.needsUpdate = true;
-  };
-  img.src = './assets/images/art-cover.jpg';
+  } else {
+    getPdfCoverImage().then((img) => {
+      if (!img) return;
+      drawPdfCoverOnCanvas(ctx, img);
+      tex.needsUpdate = true;
+    });
+  }
 
   return tex;
 }

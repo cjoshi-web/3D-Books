@@ -45,19 +45,31 @@ body {
 }
 
 [data-theme="encyclopedia"] body,
-[data-theme="dark"] body {
+[data-theme="dark"] body,
+[data-theme="nordic"] body,
+[data-theme="sakura"] body,
+[data-theme="emerald"] body,
+[data-theme="sunset"] body {
   background-image:
     radial-gradient(circle at 20% 10%, var(--desk-grid) 0%, transparent 45%),
     var(--desk-bg);
 }
 
-[data-theme="vintage"] body {
+[data-theme="vintage"] body,
+[data-theme="obsidian"] body {
   background-image:
-    radial-gradient(circle at 50% 30%, rgba(234, 179, 8, 0.12) 0%, transparent 52%),
+    radial-gradient(circle at 50% 24%, rgba(234, 179, 8, 0.1) 0%, transparent 52%),
     var(--desk-bg);
 }
 
-[data-theme="dark"] body {
+[data-theme="aurora"] body {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(75, 227, 193, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(165, 148, 249, 0.12) 0%, transparent 46%),
+    var(--desk-bg);
+}
+
+[data-theme-tone="dark"] body {
   letter-spacing: 0.01em;
 }
 

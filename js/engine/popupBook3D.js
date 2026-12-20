@@ -8,6 +8,7 @@
 //  - Seamless studio cyclorama backdrop matching all 4 themes (Sky-Blue / Golden-Dark / Cream / Night)
 import * as THREE from '../vendor/three/three.module.js';
 import { BOOK_CONFIG } from '../core/config.js';
+import { getUi, formatStr } from '../core/i18n.js';
 import {
   THEME_VISUALS,
   createBackdropTexture,
@@ -22,7 +23,7 @@ import { createDioramaMaterials, buildDiorama } from './popupModels.js';
 import { easeInOutCubic, easeOutCubic, clamp01 } from './popupMotion.js';
 
 const BOOK_W = 3.05; // Width of ONE page
-const BOOK_H = 3.65; // Depth (Z) of book
+const BOOK_H = 4.25; // Taller Depth (Z) of book
 const COVER_T = 0.09;
 const STACK_H = 0.28;
 
@@ -178,6 +179,7 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
       setMode: () => {},
       setChapter: () => {},
       setTheme: () => {},
+      setLanguage: () => {},
       flipPage: () => {},
       burst: () => {},
       dispose: () => {}
@@ -267,7 +269,7 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
 
     // Soft breathing contact shadow under the floating/open book
     const contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(8.6, 5.6),
+      new THREE.PlaneGeometry(8.6, 6.4),
       new THREE.MeshBasicMaterial({
         map: contactShadowTex,
         transparent: true,
@@ -345,8 +347,8 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
     });
 
     // Curved Left & Right Open Page Textures + Gull-Wing Meshes
-    let leftPageTex = createSpreadPageTexture(callbacks.initialTheme || 'encyclopedia', 'left', 'શિપમેન્ટ SOP', '3D ઇન્ટરેક્ટિવ પુસ્તક', '01', maxAniso);
-    let rightPageTex = createSpreadPageTexture(callbacks.initialTheme || 'encyclopedia', 'right', '', 'ક્લિક કરીને 3D દુનિયા જુઓ', '02', maxAniso);
+    let leftPageTex = createSpreadPageTexture(callbacks.initialTheme || 'encyclopedia', 'left', 'Break the Job Trap', 'Interactive 3D Edition', '01', maxAniso);
+    let rightPageTex = createSpreadPageTexture(callbacks.initialTheme || 'encyclopedia', 'right', '', 'Escape the System · Chirag Joshi', '02', maxAniso);
     const leftPageMat = new THREE.MeshStandardMaterial({
       map: leftPageTex,
       roughness: 0.72,
@@ -412,7 +414,8 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
     // Seamless cinematic swap as cover opens!
     // =================================================================
     const closedBookGroup = new THREE.Group();
-    let coverTex = createBookCoverTexture(callbacks.initialTheme || 'encyclopedia', BOOK_CONFIG.title, BOOK_CONFIG.kicker, maxAniso);
+    const initUi = getUi(callbacks.initialLang || 'en');
+    let coverTex = createBookCoverTexture(callbacks.initialTheme || 'encyclopedia', initUi.title, initUi.kicker, maxAniso, initUi.coverCtaCanvas);
     const frontFaceMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.56, metalness: 0.12 });
 
     const cBack = new THREE.Mesh(new THREE.BoxGeometry(BOOK_W + 0.18, COVER_T, BOOK_H + 0.22), coverMat);
@@ -543,6 +546,7 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
     // =================================================================
     let mode = 'cover'; // 'cover' | 'popup' | 'read'
     let activeThemeId = callbacks.initialTheme || 'encyclopedia';
+    let activeLang = callbacks.initialLang || 'en';
     let currentChapter = 'intro';
     let currentDiorama = null;
     let openProgress = 0; // 0 = floating closed, 1 = curved spread open!
@@ -558,23 +562,32 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
     let queuedChapter = null;
 
     function updateSpreadText(themeId, chapterKey, titleText) {
+      const ui = getUi(activeLang);
       const oldL = leftPageTex;
       const oldR = rightPageTex;
-      const numStr = chapterKey === 'intro' ? '00' : chapterKey.replace('ch-', '');
+      const isIntro = chapterKey === 'intro';
+      const isClosing = chapterKey === 'ch-12';
+      const numStr = isIntro ? '00' : chapterKey.replace('ch-', '');
+      const leftBadge = isIntro ? 'Intro' : isClosing ? 'Conclusion' : `Ch. ${numStr}`;
+      const leftSub = isIntro
+        ? ui.spreadIntroSub
+        : isClosing
+          ? ui.spreadClosingSub || 'Escape the System · Final Notes'
+          : formatStr(ui.spreadChSub, { num: numStr });
       leftPageTex = createSpreadPageTexture(
         themeId,
         'left',
-        titleText || BOOK_CONFIG.title,
-        chapterKey === 'intro' ? 'ઇન્ટરેક્ટિવ 3D પોપ-અપ આવૃત્તિ' : `પ્રકરણ ${numStr} · જીવંત મોડલ`,
-        `પ્ર. ${numStr}`,
+        titleText || ui.title,
+        leftSub,
+        leftBadge,
         maxAniso
       );
       rightPageTex = createSpreadPageTexture(
         themeId,
         'right',
         '',
-        'શિપમેન્ટ SOP · માર્ગદર્શિકા',
-        numStr === '00' ? '01–02' : `${Number(numStr) * 2 + 1}–${Number(numStr) * 2 + 2}`,
+        ui.spreadRightSub,
+        isIntro ? 'Intro' : isClosing ? 'Finale' : `Ch. ${numStr}`,
         maxAniso
       );
       leftPageMat.map = leftPageTex;
@@ -583,6 +596,15 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
       rightPageMat.needsUpdate = true;
       oldL.dispose();
       oldR.dispose();
+    }
+
+    function updateCoverTexture(themeId) {
+      const ui = getUi(activeLang);
+      const oldCover = coverTex;
+      coverTex = createBookCoverTexture(themeId, ui.title, ui.kicker, maxAniso, ui.coverCtaCanvas);
+      frontFaceMat.map = coverTex;
+      frontFaceMat.needsUpdate = true;
+      oldCover.dispose();
     }
 
     function swapDiorama(chapterKey) {
@@ -701,13 +723,14 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
       edgeMat.needsUpdate = true;
       oldEdge.dispose();
 
-      const oldCover = coverTex;
-      coverTex = createBookCoverTexture(themeId, BOOK_CONFIG.title, BOOK_CONFIG.kicker, maxAniso);
-      frontFaceMat.map = coverTex;
-      frontFaceMat.needsUpdate = true;
-      oldCover.dispose();
-
+      updateCoverTexture(themeId);
       updateSpreadText(themeId, currentChapter);
+    }
+
+    function setLanguage(langId, titleText) {
+      activeLang = langId || 'en';
+      updateCoverTexture(activeThemeId);
+      updateSpreadText(activeThemeId, currentChapter, titleText);
     }
 
     function setMode(nextMode) {
@@ -840,15 +863,15 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
       const isNarrow = window.innerWidth < 800;
       const idleBreathX = dragging ? 0 : Math.sin(t * 0.35) * 0.22;
       if (mode === 'cover') {
-        const dist = (isNarrow ? 11.4 : 8.8) + zoomOffset;
-        _camPosTarget.set(Math.sin(orbitYaw) * dist * 0.55 + idleBreathX, 2.0 + orbitPitch * 3.0, Math.cos(orbitYaw) * dist);
+        const dist = (isNarrow ? 12.0 : 9.4) + zoomOffset;
+        _camPosTarget.set(Math.sin(orbitYaw) * dist * 0.55 + idleBreathX, 2.15 + orbitPitch * 3.0, Math.cos(orbitYaw) * dist);
         _lookTarget.set(0, 1.05, 0);
       } else if (mode === 'popup') {
-        const dist = (isNarrow ? 11.2 : 8.6) + zoomOffset;
-        _camPosTarget.set(Math.sin(orbitYaw) * dist + idleBreathX, 2.68 + orbitPitch * 4.2, Math.cos(orbitYaw) * dist);
+        const dist = (isNarrow ? 11.8 : 9.2) + zoomOffset;
+        _camPosTarget.set(Math.sin(orbitYaw) * dist + idleBreathX, 2.85 + orbitPitch * 4.2, Math.cos(orbitYaw) * dist);
         _lookTarget.set(0, 0.92, -0.15);
       } else {
-        _camPosTarget.set(0, 3.3, isNarrow ? 11.6 : 9.4);
+        _camPosTarget.set(0, 3.45, isNarrow ? 12.0 : 9.8);
         _lookTarget.set(0, 0.72, -0.3);
       }
       camera.position.x = THREE.MathUtils.damp(camera.position.x, _camPosTarget.x, 3.6, dt);
@@ -938,13 +961,14 @@ export function createPopupBook3D(hostEl, callbacks = {}) {
     }
 
     tick();
-    return { setMode, setChapter, setTheme, flipPage, burst, dispose };
+    return { setMode, setChapter, setTheme, setLanguage, flipPage, burst, dispose };
   } catch (err) {
     console.warn('3D Pop-Up Book fallback:', err);
     return {
       setMode: () => {},
       setChapter: () => {},
       setTheme: () => {},
+      setLanguage: () => {},
       flipPage: () => {},
       burst: () => {},
       dispose: () => {}

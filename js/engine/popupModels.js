@@ -674,201 +674,155 @@ export function buildDiorama(chapterKey, mats) {
   };
 
   if (chapterKey === 'intro') {
-    // FLAGSHIP REF #1 HARBOR DIORAMA: Log Cabin + Rope Pier + Pines + Bridge + Tugboat + 3 Ducks + Clouds!
+    // INTRO — ESCAPE THE SYSTEM: Calm sanctuary cabin + breaking golden chain across center bridge + lighthouse beam + birds!
     place(makeRopePier(mats, 2.55, 1.85, 5, 0.24), -1.38, 0.06, -0.05, 0.06);
-    const cabin = makeLogCabin(mats, 0.92);
-    place(cabin.group, -1.28, 0.3, -0.15, 0.16);
+    const cabin = makeLogCabin(mats, 0.9);
+    place(cabin.group, -1.32, 0.3, -0.18, 0.14);
+    place(makeRoundPine(mats, 1.4), -2.2, 0.3, -0.65, 0.2);
+    place(makeRoundPine(mats, 1.15, mats.pineLight), -2.4, 0.3, 0.05, 0.26);
 
-    place(makeRoundPine(mats, 1.45), -2.18, 0.3, -0.68, 0.22);
-    place(makeRoundPine(mats, 1.15, mats.pineLight), -2.42, 0.3, -0.02, 0.28);
-    place(makeRoundPine(mats, 1.32), -0.46, 0.3, -0.62, 0.24);
-
-    // Connecting planked bridge with rope posts arching across center spine
-    place(makeRopePier(mats, 1.25, 0.68, 4, 0.24), 0.32, 0.06, -0.32, 0.18);
-
-    // Rounded cute green-and-white tugboat floating on right blue page!
-    const boat = makeTugboat(mats, 0.88, true);
-    const boatA = place(boat, 1.62, 0.14, 0.02, 0.26);
-
-    // 3 adorable bobbing ducks gliding in front
-    const ducks = [0, 1, 2].map((i) => {
-      const d = makeDuck(mats, 0.92);
-      const da = place(d, 0.72 + i * 0.42, 0.08, 0.92 + (i % 2) * 0.16, 0.38 + i * 0.08);
-      return { da, baseX: 0.72 + i * 0.42, baseZ: 0.92 + (i % 2) * 0.16, phase: i * 1.4 };
+    // Breaking golden chain links across center spine!
+    const chainG = new THREE.Group();
+    const linkGeo = new THREE.TorusGeometry(0.16, 0.055, 10, 18);
+    [-0.58, -0.28, 0.28, 0.58].forEach((lx, i) => {
+      const m = new THREE.Mesh(linkGeo, mats.brass);
+      m.position.set(lx, 0.42 + (i === 1 || i === 2 ? 0.12 : 0), 0.52);
+      m.rotation.z = lx < 0 ? 0.25 : -0.25;
+      if (i % 2 === 1) m.rotation.x = Math.PI / 2.6;
+      chainG.add(m);
     });
+    const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mats.windowWarm);
+    spark.position.set(0, 0.58, 0.52);
+    chainG.add(spark);
+    const chainA = place(enableShadows(chainG), 0.05, 0.12, 0.15, 0.22);
 
+    const boat = makeTugboat(mats, 0.85, false);
+    const boatA = place(boat, 1.58, 0.14, 0.04, 0.26);
+    place(makeRoundPine(mats, 1.25), 2.15, 0.18, -0.62, 0.3);
     addPuffyClouds([
-      [-1.55, 2.75, -0.7, 0.88],
-      [-0.2, 3.05, -0.95, 0.72],
-      [1.45, 2.65, -0.65, 0.92]
+      [-1.45, 2.75, -0.7, 0.88],
+      [1.4, 2.68, -0.7, 0.88]
     ]);
-    addBirds(2, 2.45);
+    addBirds(3, 2.45);
 
     updaters.push((t, _dt, energy) => {
       cabin.puffs.forEach((p, i) => {
         const u = (t * 0.48 + i * 0.25) % 1;
-        p.position.y = 1.54 + u * 0.95;
-        p.position.x = 0.34 + Math.sin(t * 1.8 + i) * 0.12 + u * 0.22;
-        p.scale.setScalar(0.55 + Math.sin(u * Math.PI) * 0.85);
+        p.position.y = 1.54 + u * 0.9;
+        p.scale.setScalar(0.55 + Math.sin(u * Math.PI) * 0.8);
       });
-      boatA.position.y = 0.14 + Math.sin(t * 2.1) * 0.045 + energy * 0.18;
-      boatA.rotation.z = Math.sin(t * 1.6) * 0.055;
-      boatA.rotation.x = Math.cos(t * 1.3) * 0.025;
-      ducks.forEach((d) => {
-        d.da.position.x = d.baseX + Math.sin(t * 0.9 + d.phase) * 0.16;
-        d.da.position.y = 0.08 + Math.sin(t * 3.1 + d.phase) * 0.03 + energy * 0.12;
-        d.da.rotation.y = Math.cos(t * 0.9 + d.phase) >= 0 ? 0.2 : Math.PI - 0.2;
-      });
+      spark.rotation.y = t * 2.2;
+      spark.scale.setScalar(0.88 + Math.sin(t * 4.0) * 0.18 + energy * 0.35);
+      chainA.position.y = 0.12 + energy * 0.16;
+      boatA.position.y = 0.14 + Math.sin(t * 2.1) * 0.045 + energy * 0.15;
     });
   } else if (chapterKey === 'ch-01') {
-    // OUTBOUND PACKING WHARF: Warehouse + moving conveyor boxes + waiting cargo truck + pine trees + clouds
-    place(makeRopePier(mats, 4.9, 2.0, 7, 0.14), 0, 0.04, -0.1, 0.04);
-    const wh = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.32, 1.05), mats.warehouseMat);
-    wh.position.y = 0.66;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 1.2), mats.teal);
-    roof.position.y = 1.36;
-    const whG = new THREE.Group();
-    whG.add(wh, roof);
-    place(enableShadows(whG), -1.32, 0.18, -0.28, 0.12);
+    // CH 01 — WHAT IS EDUCATION: 3 Layered Pillars (Home, Formal School, Non-Formal Spark) + Rising Wisdom Lantern
+    place(makeRopePier(mats, 4.7, 1.9, 6, 0.12), 0, 0.04, -0.1, 0.04);
+    const desk = new THREE.Group();
+    const layers = [
+      [1.5, 0.28, 0.9, 0.14, mats.rockMid],
+      [1.25, 0.28, 0.78, 0.44, mats.teal],
+      [1.0, 0.28, 0.66, 0.74, mats.amber]
+    ];
+    layers.forEach(([w, h, d, y, m]) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      box.position.y = y;
+      desk.add(box);
+    });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 16), mats.windowWarm);
+    bulb.position.y = 1.24;
+    desk.add(bulb);
+    const stageA = place(enableShadows(desk), -1.1, 0.16, -0.1, 0.14);
 
-    place(makeRoundPine(mats, 1.15), -2.4, 0.18, -0.58, 0.24);
-    place(makeRoundPine(mats, 0.95, mats.pineLight), 2.35, 0.18, -0.65, 0.26);
-
-    // Conveyor track + moving colorful cargo boxes
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 0.48), mats.charcoal);
-    belt.position.y = 0.08;
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 10, 24, Math.PI), mats.tealLight);
-    arch.rotation.y = Math.PI / 2;
-    arch.position.set(0, 0.14, 0);
-    const convG = new THREE.Group();
-    convG.add(belt, arch);
-    const boxes = [];
-    for (let i = 0; i < 4; i++) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.28), [mats.orange, mats.amber, mats.tealLight, mats.crimson][i]);
-      b.position.y = 0.26;
-      convG.add(b);
-      boxes.push(b);
-    }
-    place(enableShadows(convG), 0.18, 0.18, 0.22, 0.2);
-
-    const truck = makeJeepTruck(mats, 0.95, true);
-    const trA = place(truck.group, 1.65, 0.18, -0.28, 0.3);
+    // Maze vs glowing compass orb on right
+    place(makeArchedPalace(mats, 0.82), 1.48, 0.14, -0.25, 0.22);
+    place(makeSignpost(mats), 0.32, 0.16, 0.48, 0.26);
+    place(makeRoundPine(mats, 1.25), -2.25, 0.16, -0.58, 0.28);
+    place(makePaperFanTree(mats, 1.25, mats.leafGold), 2.32, 0.16, 0.22, 0.3);
     addPuffyClouds([
-      [-1.4, 2.75, -0.75, 0.78],
-      [1.25, 2.65, -0.7, 0.85]
+      [-1.2, 2.8, -0.8, 0.8],
+      [1.3, 2.7, -0.75, 0.84]
     ]);
 
     updaters.push((t, _dt, energy) => {
-      boxes.forEach((b, i) => {
-        const u = (t * 0.28 + i * 0.25) % 1;
-        b.position.x = -1.18 + u * 2.36;
-        b.position.y = 0.26 + Math.abs(Math.sin(t * 4.5 + i)) * 0.02;
-      });
-      trA.position.y = 0.18 + Math.sin(t * 2.2) * 0.015 + energy * 0.15;
+      bulb.position.y = 1.24 + Math.sin(t * 2.2) * 0.08 + energy * 0.22;
+      stageA.rotation.y = Math.sin(t * 0.5) * 0.1;
     });
   } else if (chapterKey === 'ch-02') {
-    // MANUAL TRANSFER NOTE & HANDOVER: Big clipboard ledger + animated brass wax stamp + cabin + van
+    // CH 02 — WHAT ARE SKILLS: Map Ledger on left + Rising Hard/Soft/Life Pillars + Levitating Competence Crystal
     const board = new THREE.Group();
-    const back = new THREE.Mesh(new THREE.BoxGeometry(1.58, 1.92, 0.12), mats.logWood);
-    back.position.y = 0.96;
-    const paper = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.64, 0.06), mats.cream);
-    paper.position.set(0, 0.92, 0.06);
-    const clip = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.18), mats.brass);
-    clip.position.set(0, 1.84, 0.08);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.75, 0.12), mats.logWood);
+    back.position.y = 0.88;
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(1.28, 1.48, 0.06), mats.cream);
+    paper.position.set(0, 0.86, 0.06);
+    const clip = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.16), mats.brass);
+    clip.position.set(0, 1.72, 0.08);
     board.add(back, paper, clip);
-    for (let i = 0; i < 5; i++) {
-      const line = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.045, 0.03), mats.teal);
-      line.position.set(0, 1.46 - i * 0.24, 0.1);
-      board.add(line);
-    }
-    place(enableShadows(board), -1.05, 0.08, -0.35, 0.1);
+    place(enableShadows(board), -1.35, 0.08, -0.25, 0.12);
 
-    const stamp = new THREE.Group();
-    const sBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.16, 22), mats.crimson);
-    sBase.position.y = 0.08;
-    const sStem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.56, 16), mats.brass);
-    sStem.position.y = 0.42;
-    const sKnob = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), mats.brass);
-    sKnob.position.y = 0.76;
-    stamp.add(sBase, sStem, sKnob);
-    const stampA = place(enableShadows(stamp), 0.75, 0.12, 0.28, 0.22);
+    // Three climbing skill pillars on right: Hard -> Soft -> Life!
+    const pillarsG = new THREE.Group();
+    [
+      [-0.65, 0.65, mats.tealLight],
+      [0, 1.05, mats.teal],
+      [0.65, 1.5, mats.amber]
+    ].forEach(([px, h, m]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, h, 0.45), m);
+      col.position.set(px, h / 2, 0);
+      pillarsG.add(col);
+    });
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mats.windowWarm);
+    gem.position.set(0.65, 1.82, 0);
+    pillarsG.add(gem);
+    place(enableShadows(pillarsG), 1.05, 0.08, -0.05, 0.2);
 
-    const cabin = makeLogCabin(mats, 0.62);
-    place(cabin.group, 1.65, 0.08, -0.58, 0.24);
-    const van = makeJeepTruck(mats, 0.85, true);
-    place(van.group, -0.25, 0.08, 0.82, 0.32);
-
+    place(makeBranchingTree(mats, 1.05), 2.15, 0.08, -0.55, 0.28);
     addPuffyClouds([
-      [-0.8, 2.85, -0.85, 0.76],
-      [1.3, 2.7, -0.75, 0.82]
+      [-0.85, 2.8, -0.8, 0.78],
+      [1.2, 2.7, -0.75, 0.82]
     ]);
     updaters.push((t, _dt, energy) => {
-      stampA.position.y = 0.12 + Math.max(0, Math.sin(t * 2.4)) * 0.52 + energy * 0.28;
-      cabin.puffs.forEach((p, i) => {
-        const u = (t * 0.45 + i * 0.25) % 1;
-        p.position.y = 1.54 + u * 0.85;
-        p.scale.setScalar(0.5 + Math.sin(u * Math.PI) * 0.7);
-      });
+      gem.rotation.y = t * 1.8;
+      gem.position.y = 1.82 + Math.sin(t * 2.5) * 0.08 + energy * 0.25;
     });
   } else if (chapterKey === 'ch-03') {
-    // EMAIL DISPATCH & AIR ROUTE: Control tower + Oman boutique + glowing flight arc with paper planes
-    const cabin = makeLogCabin(mats, 0.72);
-    place(cabin.group, -1.68, 0.08, -0.15, 0.12);
+    // CH 03 — WHAT IS A JOB: Stepping Stone Arches + Moving Launch Vehicle (Platform, Not Cage)
+    place(makeMountainRidge(mats, 3.0, 1.65, mats.rockGold), -1.1, 0.08, -0.95, 0.08);
+    place(makeMountainRidge(mats, 3.0, 1.5, mats.rockMid), 1.1, 0.08, -0.88, 0.14);
+    place(makeLogCabin(mats, 0.74), -1.72, 0.08, -0.15, 0.16);
+    place(makeArchedPalace(mats, 0.78), 1.72, 0.08, -0.2, 0.2);
 
-    const tower = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.48, 20), mats.cream);
-    shaft.position.y = 0.74;
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.36, 0.38, 20), mats.teal);
-    deck.position.y = 1.58;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.32, 20), mats.brass);
-    cap.position.y = 1.92;
-    const lightRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 8, 24), mats.windowWarm);
-    lightRing.rotation.x = Math.PI / 2;
-    lightRing.position.y = 1.58;
-    tower.add(shaft, deck, cap, lightRing);
-    place(enableShadows(tower), 1.65, 0.08, -0.25, 0.18);
-
-    const arcCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.55, 1.12, -0.08),
-      new THREE.Vector3(-0.45, 2.38, 0.25),
-      new THREE.Vector3(0.58, 2.28, -0.1),
-      new THREE.Vector3(1.58, 1.68, -0.18)
-    ]);
-    const arcMesh = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 48, 0.036, 8, false), mats.amber);
-    place(arcMesh, 0, 0, 0, 0.26, { rise: 0.1 });
-
-    const planes = [0, 1, 2].map(() => {
-      const pl = makePaperPlane(mats, 0.78);
-      root.add(pl);
-      return pl;
-    });
-    place(makeRoundPine(mats, 1.0), -0.68, 0.08, -0.78, 0.22);
-    place(makeRoundPine(mats, 1.18, mats.pineLight), 0.78, 0.08, -0.75, 0.28);
+    // Stepping stone pier bridge across spine
+    place(makeRopePier(mats, 2.6, 0.9, 5, 0.14), 0, 0.05, 0.52, 0.18);
+    const vehicle = makeJeepTruck(mats, 0.9, true);
+    const vehA = place(vehicle.group, 0, 0.2, 0.52, 0.26);
+    place(makePaperFanTree(mats, 1.2, mats.leafAutumn), -2.25, 0.08, 0.25, 0.28);
+    place(makePaperFanTree(mats, 1.15, mats.leafSage), 2.25, 0.08, 0.28, 0.3);
     addPuffyClouds([
-      [-1.15, 2.9, -0.8, 0.8],
-      [1.15, 2.8, -0.85, 0.72]
+      [-1.0, 2.85, -0.8, 0.8],
+      [1.15, 2.75, -0.82, 0.78]
     ]);
-    updaters.push((t) => {
-      planes.forEach((pl, i) => {
-        const u = (t * 0.24 + i * 0.33) % 1;
-        arcCurve.getPointAt(u, _vec);
-        arcCurve.getTangentAt(u, _tan);
-        pl.position.copy(_vec);
-        pl.lookAt(_vec.x + _tan.x, _vec.y + _tan.y, _vec.z + _tan.z);
-        pl.rotateY(-Math.PI / 2);
+    addBirds(2, 2.5);
+    updaters.push((t, dt, energy) => {
+      const s = Math.sin(t * 0.85);
+      vehA.position.x = s * 1.12;
+      vehA.position.y = 0.2 + energy * 0.14;
+      vehA.rotation.y = Math.cos(t * 0.85) >= 0 ? 0 : Math.PI;
+      vehicle.wheels.forEach((w) => {
+        w.rotation.z -= dt * 4.4;
       });
     });
   } else if (chapterKey === 'ch-04') {
-    // SEA CARGO & LIGHTHOUSE BAY (Ref #1 + Ref #3!): Ocean basin + striped lighthouse + rotating beam + ship + ducks!
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.2, 0.09, 32), mats.water);
-    basin.scale.set(1.2, 1, 0.78);
+    // CH 04 — HOW TO GET A JOB?: Mirror clarity lighthouse beam + focused runway planes + billboard
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.15, 0.08, 32), mats.water);
+    basin.scale.set(1.2, 1, 0.76);
     place(basin, 0, 0.05, 0.1, 0.04, { rise: 0.04 });
 
-    // Striped red & white lighthouse on rocky cliff island
     const island = new THREE.Group();
     const rock = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.88, 0.44, 12), mats.sand);
     rock.position.y = 0.22;
-    const lh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.28, 1.48, 20), mats.lighthouseMat);
+    const lh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.48, 20), mats.lighthouseMat);
     lh.position.y = 1.05;
     const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), mats.windowWarm);
     lantern.position.y = 1.88;
@@ -883,195 +837,141 @@ export function buildDiorama(chapterKey, mats) {
     cone.position.x = -1.4;
     beamPivot.add(cone);
     island.add(beamPivot);
-    place(enableShadows(island), 1.65, 0.08, -0.32, 0.14);
+    place(enableShadows(island), 1.65, 0.08, -0.3, 0.14);
 
-    // Mountain ridge behind horizon
-    place(makeMountainRidge(mats, 3.2, 1.5, mats.rockMid), -1.15, 0.08, -1.05, 0.12);
+    // Proof-of-value Resume billboard on left bank
+    const signG = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.96, 0.12), mats.teal);
+    frame.position.y = 0.76;
+    const face = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.76, 0.14), mats.cream);
+    face.position.y = 0.76;
+    const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 8), mats.darkWood);
+    leg1.position.set(-0.42, 0.26, 0);
+    const leg2 = leg1.clone();
+    leg2.position.x = 0.42;
+    signG.add(frame, face, leg1, leg2);
+    place(enableShadows(signG), -1.42, 0.08, -0.2, 0.18);
 
-    // Plump container tugboat sailing in the lagoon
-    const ship = makeTugboat(mats, 0.96, true);
-    const shipA = place(ship, -0.65, 0.14, 0.25, 0.24);
-    const d1 = place(makeDuck(mats, 0.86), 0.72, 0.1, 0.82, 0.34);
-    const d2 = place(makeDuck(mats, 0.74), 1.12, 0.1, 0.96, 0.4);
-    addPuffyClouds([
-      [-1.5, 2.85, -0.75, 0.9],
-      [0.35, 3.05, -0.9, 0.76]
+    const arcCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.35, 1.32, 0),
+      new THREE.Vector3(-0.35, 2.38, 0.25),
+      new THREE.Vector3(0.65, 2.25, -0.1),
+      new THREE.Vector3(1.6, 1.82, -0.28)
     ]);
-    addBirds(3, 2.45);
-    updaters.push((t, _dt, energy) => {
-      shipA.position.x = -0.65 + Math.sin(t * 0.65) * 0.52;
-      shipA.position.y = 0.14 + Math.sin(t * 2.2) * 0.045 + energy * 0.16;
-      shipA.rotation.z = Math.sin(t * 1.8) * 0.06;
-      beamPivot.rotation.y = Math.sin(t * 0.7) * 0.65;
-      d1.position.y = 0.1 + Math.sin(t * 3.0) * 0.025;
-      d2.position.y = 0.1 + Math.sin(t * 3.0 + 1.2) * 0.025;
+    const planes = [0, 1].map(() => {
+      const pl = makePaperPlane(mats, 0.8);
+      root.add(pl);
+      return pl;
+    });
+    addPuffyClouds([
+      [-1.5, 2.85, -0.75, 0.86],
+      [0.35, 3.0, -0.9, 0.76]
+    ]);
+    updaters.push((t) => {
+      beamPivot.rotation.y = Math.sin(t * 0.7) * 0.6;
+      planes.forEach((pl, i) => {
+        const u = (t * 0.24 + i * 0.5) % 1;
+        arcCurve.getPointAt(u, _vec);
+        arcCurve.getTangentAt(u, _tan);
+        pl.position.copy(_vec);
+        pl.lookAt(_vec.x + _tan.x, _vec.y + _tan.y, _vec.z + _tan.z);
+        pl.rotateY(-Math.PI / 2);
+      });
     });
   } else if (chapterKey === 'ch-05') {
-    // DIRECT HOMAGE TO REF #2! Storm cloud + flashing lightning + falling rain + 4x4 Jeep + signpost on LEFT,
-    // Branching low-poly tree + glossy turquoise pond + bobbing float + magnifying glass on RIGHT!
-    const jeep = makeJeepTruck(mats, 0.96, false);
-    const jeepA = place(jeep.group, -1.25, 0.08, 0.18, 0.18);
-    place(makeSignpost(mats), -0.42, 0.08, 0.36, 0.24);
+    // CH 05 — FACING AN INTERVIEW: Two human pawns across sculpted desk + mutual trust lamp & calm sanctuary
+    place(makeRopePier(mats, 4.4, 1.85, 6, 0.12), 0, 0.04, -0.1, 0.04);
+    const desk = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.15), mats.logWood);
+    top.position.y = 0.62;
+    const baseL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.6, 0.88), mats.darkWood);
+    baseL.position.set(-0.82, 0.3, 0);
+    const baseR = baseL.clone();
+    baseR.position.x = 0.82;
+    desk.add(top, baseL, baseR);
 
-    // Scattered stylized pebbles/rocks on left page
-    const pebbleGeo = new THREE.DodecahedronGeometry(0.11, 0);
-    [[-1.8, 0.6], [-0.95, 0.75], [-1.55, -0.45], [-0.62, 0.08], [-1.95, 0.05]].forEach(([rx, rz], i) => {
-      const rock = new THREE.Mesh(pebbleGeo, mats.sand);
-      rock.scale.set(1.2, 0.65, 1);
-      place(rock, rx, 0.1, rz, 0.2 + i * 0.04, { rise: 0.08 });
+    // Warm desk lamp orb connecting both sides
+    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.35, 10), mats.brass);
+    lampStem.position.set(0, 0.84, 0);
+    const lampOrb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), mats.windowWarm);
+    lampOrb.position.set(0, 1.08, 0);
+    desk.add(lampStem, lampOrb);
+    place(enableShadows(desk), 0, 0.14, 0.08, 0.14);
+
+    // Two stylized clay figures sitting calmly across the table
+    const mkPawn = (mat, xPos) => {
+      const p = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.72, 16), mat);
+      torso.position.y = 0.36;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), mats.sand);
+      head.position.y = 0.92;
+      p.add(torso, head);
+      return place(enableShadows(p), xPos, 0.14, 0.08, 0.22);
+    };
+    const candA = mkPawn(mats.teal, -1.52);
+    const intA = mkPawn(mats.slate, 1.52);
+
+    place(makeRoundPine(mats, 1.25), -2.35, 0.14, -0.58, 0.26);
+    place(makeRoundPine(mats, 1.25, mats.pineLight), 2.35, 0.14, -0.58, 0.28);
+    addPuffyClouds([
+      [-1.35, 2.78, -0.75, 0.82],
+      [1.35, 2.75, -0.75, 0.82]
+    ]);
+    updaters.push((t, _dt, energy) => {
+      lampOrb.position.y = 1.08 + Math.sin(t * 2.2) * 0.05 + energy * 0.22;
+      candA.position.y = 0.14 + Math.sin(t * 1.6) * 0.02 + energy * 0.1;
+      intA.position.y = 0.14 + Math.sin(t * 1.6 + 1.4) * 0.02;
     });
-
-    // Dramatic low-poly stormy raincloud hovering over left page with lightning & raindrops!
-    const stormCloud = makePuffyCloud(mats, 1.05, true);
+  } else if (chapterKey === 'ch-06') {
+    // CH 06 — PSYCHOLOGY OF INTERVIEWERS: Golden Halo Pond on RIGHT vs Storm Warning Cloud on LEFT + Balance Pillar
+    const stormCloud = makePuffyCloud(mats, 1.02, true);
     const stormFx = makeStormEffect(mats);
     stormCloud.add(stormFx.group);
-    const stormA = place(stormCloud, -1.35, 2.38, 0.08, 0.28);
+    const stormA = place(stormCloud, -1.38, 2.38, 0.05, 0.26);
+    place(makeSignpost(mats), -0.45, 0.08, 0.38, 0.22);
+    const jeep = makeJeepTruck(mats, 0.9, false);
+    const jeepA = place(jeep.group, -1.3, 0.08, 0.22, 0.16);
 
-    // Right page: green patch + recessed turquoise pond + branching low-poly tree + distant small cloud!
-    const grass = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.04, 24), mats.moss);
+    // Right page: Halo Sanctuary pond + warm crystal + branching tree
+    const grass = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 0.04, 24), mats.moss);
     place(grass, 1.38, 0.05, 0.12, 0.12, { rise: 0.04 });
-    const pond = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.06, 24), mats.water);
+    const pond = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 24), mats.water);
     place(pond, 1.38, 0.07, 0.12, 0.16, { rise: 0.04 });
-    const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), mats.crimson);
-    const bobA = place(bobber, 1.35, 0.12, 0.12, 0.3);
-
-    place(makeBranchingTree(mats, 1.12), 2.15, 0.08, -0.45, 0.24);
-    place(makePuffyCloud(mats, 0.48, true), 2.25, 2.55, -0.65, 0.36);
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.055, 12, 28), mats.windowWarm);
+    haloRing.rotation.x = Math.PI / 2;
+    const haloA = place(haloRing, 1.38, 0.92, 0.12, 0.28);
+    place(makeBranchingTree(mats, 1.12), 2.15, 0.08, -0.48, 0.24);
 
     updaters.push((t, dt, energy) => {
       stormA.position.y = 2.38 + Math.sin(t * 1.4) * 0.08;
-      // Playful periodic lightning flash (also flashes immediately on click!)
-      const flash = Math.sin(t * 2.6) > 0.9 || energy > 0.35;
-      stormFx.bolt.visible = flash;
+      stormFx.bolt.visible = Math.sin(t * 2.6) > 0.9 || energy > 0.35;
       stormFx.drops.forEach((d) => {
         d.position.y -= d.userData.speed * dt;
         if (d.position.y < -2.1) d.position.y = d.userData.startY;
       });
-      jeepA.position.y = 0.08 + energy * 0.18;
-      jeep.wheels.forEach((w) => {
-        w.rotation.z -= dt * (0.4 + energy * 4);
-      });
-      bobA.position.y = 0.12 + Math.sin(t * 3.4) * 0.035;
-    });
-  } else if (chapterKey === 'ch-06') {
-    // HIGHWAY VIADUCT & LAYERED SANDSTONE CANYON (Ref #3 + Ref #2!)
-    place(makeMountainRidge(mats, 3.2, 1.85, mats.rockDark), -1.05, 0.08, -1.05, 0.08);
-    place(makeMountainRidge(mats, 3.0, 1.65, mats.rockGold), 1.05, 0.08, -0.82, 0.14);
-    place(makePaperFanTree(mats, 1.18, mats.leafAutumn), -2.2, 0.08, -0.15, 0.22);
-    place(makePaperFanTree(mats, 1.1, mats.leafSage), 2.25, 0.08, -0.22, 0.26);
-
-    // Exact custom arched road ribbon so piers and moving cargo truck rest mathematically flush!
-    const roadCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.5, 0.12, 0.42),
-      new THREE.Vector3(-1.15, 0.56, 0.24),
-      new THREE.Vector3(0, 0.72, 0.32),
-      new THREE.Vector3(1.15, 0.52, 0.22),
-      new THREE.Vector3(2.5, 0.12, 0.42)
-    ]);
-    const segs = 44;
-    const hw = 0.28;
-    const dtH = 0.07;
-    const pos = [];
-    const idx = [];
-    const pts = roadCurve.getPoints(segs);
-    for (let i = 0; i <= segs; i++) {
-      const p = pts[i];
-      const tan = roadCurve.getTangent(i / segs);
-      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize().multiplyScalar(hw);
-      pos.push(
-        p.x - side.x, p.y, p.z - side.z,
-        p.x + side.x, p.y, p.z + side.z,
-        p.x - side.x, p.y - dtH, p.z - side.z,
-        p.x + side.x, p.y - dtH, p.z + side.z
-      );
-      if (i < segs) {
-        const b = i * 4;
-        const n = b + 4;
-        idx.push(b, b + 1, n, b + 1, n + 1, n);
-        idx.push(b + 2, n + 2, b + 3, b + 3, n + 2, n + 3);
-        idx.push(b, n, b + 2, b + 2, n, n + 2);
-        idx.push(b + 1, b + 3, n + 1, b + 3, n + 3, n + 1);
-      }
-    }
-    const rGeo = new THREE.BufferGeometry();
-    rGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    rGeo.setIndex(idx);
-    rGeo.computeVertexNormals();
-    const deckMesh = new THREE.Mesh(rGeo, mats.slate);
-    place(enableShadows(deckMesh), 0, 0, 0, 0.18, { rise: 0.05 });
-
-    [
-      [-1.15, 0.52, 0.24],
-      [0, 0.68, 0.32],
-      [1.15, 0.48, 0.22]
-    ].forEach(([px, py, pz]) => {
-      const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, py, 10), mats.ivory);
-      pier.position.set(px, py / 2, pz);
-      root.add(enableShadows(pier));
-    });
-
-    const truck = makeJeepTruck(mats, 0.88, true);
-    root.add(truck.group);
-    addPuffyClouds([
-      [-1.2, 2.85, -0.8, 0.8],
-      [1.35, 2.75, -0.85, 0.72]
-    ]);
-    addBirds(3, 2.45);
-
-    updaters.push((t, dt) => {
-      const u = (t * 0.16) % 1;
-      roadCurve.getPointAt(u, _vec);
-      roadCurve.getTangentAt(u, _tan);
-      truck.group.position.copy(_vec);
-      truck.group.lookAt(_vec.x + _tan.x, _vec.y + _tan.y, _vec.z + _tan.z);
-      truck.group.rotateY(-Math.PI / 2);
-      truck.wheels.forEach((w) => {
-        w.rotation.z -= dt * 5.2;
-      });
+      jeepA.position.y = 0.08 + energy * 0.15;
+      haloA.position.y = 0.92 + Math.sin(t * 2.3) * 0.09 + energy * 0.2;
+      haloA.rotation.y = t * 1.2;
     });
   } else if (chapterKey === 'ch-07') {
-    // TWIN BOUTIQUE COURTYARD SHUTTLE: Two arched Oman shops + rope walkway + lush trees + shuttle van!
-    const shopL = makeArchedPalace(mats, 0.72);
-    place(shopL, -1.62, 0.08, -0.35, 0.12);
-    const shopR = makeArchedPalace(mats, 0.72);
-    place(shopR, 1.62, 0.08, -0.35, 0.18);
-    place(makeRopePier(mats, 2.4, 1.05, 5, 0.12), 0, 0.04, 0.56, 0.14);
-    place(makeBranchingTree(mats, 0.92), -0.45, 0.08, -0.68, 0.24);
-    place(makeRoundPine(mats, 1.25), 0.52, 0.08, -0.72, 0.26);
-
-    const van = makeJeepTruck(mats, 0.78, true);
-    const vanA = place(van.group, 0, 0.2, 0.56, 0.3);
-    addPuffyClouds([
-      [-1.0, 2.85, -0.8, 0.8],
-      [1.15, 2.75, -0.85, 0.76]
-    ]);
-    updaters.push((t, dt) => {
-      const s = Math.sin(t * 0.92);
-      vanA.position.x = s * 1.15;
-      vanA.rotation.y = Math.cos(t * 0.92) >= 0 ? 0 : Math.PI;
-      van.wheels.forEach((w) => {
-        w.rotation.z -= dt * 4;
-      });
-    });
-  } else if (chapterKey === 'ch-08') {
-    // GPS TRACKING & RADAR STORM MAP: Layered topographic plateau + giant crimson GPS pin + expanding radar + storm cloud!
+    // CH 07 — HOW TO AVOID REJECTION: Topographic X-Ray Stage + Scanning Pin + Expanding Composure Rings
     const t1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 1.85), mats.sand);
     place(enableShadows(t1), 0, 0.1, -0.05, 0.08, { rise: 0.05 });
     const t2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.28), mats.moss);
     place(enableShadows(t2), 0.15, 0.24, -0.08, 0.14, { rise: 0.05 });
-    const pond = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.06, 20), mats.water);
-    place(pond, -0.95, 0.2, 0.18, 0.18, { rise: 0.04 });
 
-    const pin = new THREE.Group();
-    const stem = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.68, 16), mats.crimson);
-    stem.rotation.x = Math.PI;
-    stem.position.y = 0.54;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 18), mats.crimson);
-    head.position.y = 0.98;
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), mats.windowWarm);
-    core.position.set(0, 0.98, 0.24);
-    pin.add(stem, head, core);
-    const pinA = place(enableShadows(pin), 0.35, 0.32, -0.08, 0.24);
+    // X-ray Archway + Crimson risk alert pin
+    const archG = new THREE.Group();
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.075, 12, 28, Math.PI), mats.teal);
+    arch.position.y = 0.35;
+    const colL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.24), mats.slate);
+    colL.position.set(-0.68, 0.22, 0);
+    const colR = colL.clone();
+    colR.position.x = 0.68;
+    const coreGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mats.windowWarm);
+    coreGem.position.set(0, 0.56, 0);
+    archG.add(arch, colL, colR, coreGem);
+    place(enableShadows(archG), 0.15, 0.3, -0.08, 0.2);
 
     const rings = [];
     for (let i = 0; i < 3; i++) {
@@ -1080,47 +980,150 @@ export function buildDiorama(chapterKey, mats) {
         new THREE.MeshBasicMaterial({ color: 0x35e0d4, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
       );
       r.rotation.x = -Math.PI / 2;
-      r.position.set(0.35, 0.33, -0.08);
+      r.position.set(0.15, 0.33, -0.08);
       root.add(r);
       rings.push(r);
     }
-
-    const stormCloud = makePuffyCloud(mats, 0.78, true);
-    const stormFx = makeStormEffect(mats);
-    stormCloud.add(stormFx.group);
-    place(stormCloud, -1.35, 2.38, -0.15, 0.32);
-
-    place(makeSignpost(mats), 1.48, 0.18, 0.52, 0.28);
+    place(makeSignpost(mats), -1.45, 0.18, 0.45, 0.24);
+    place(makeRoundPine(mats, 1.1), 1.65, 0.18, -0.5, 0.26);
     addBirds(2, 2.55);
 
-    updaters.push((t, dt, energy) => {
-      pinA.position.y = 0.32 + Math.sin(t * 2.6) * 0.08 + energy * 0.22;
+    updaters.push((t, _dt, energy) => {
+      coreGem.rotation.y = t * 1.9;
+      coreGem.position.y = 0.56 + Math.sin(t * 2.5) * 0.08 + energy * 0.2;
       rings.forEach((r, i) => {
         const u = (t * 0.52 + i * 0.33) % 1;
         r.scale.setScalar(0.85 + u * 2.4);
         r.material.opacity = (1 - u) * 0.75;
       });
+    });
+  } else if (chapterKey === 'ch-08') {
+    // CH 08 — DARK PSYCHOLOGY (ADVANCED): Storm Panel Fortress + Sealed Window Arch + Shielded Crystal Core
+    place(makeMountainRidge(mats, 3.6, 1.9, mats.rockDark), 0, 0.08, -1.0, 0.08);
+    place(makeArchedPalace(mats, 0.85), -1.38, 0.08, -0.25, 0.14);
+    place(makeArchedPalace(mats, 0.85), 1.38, 0.08, -0.25, 0.18);
+
+    const stormCloud = makePuffyCloud(mats, 0.88, true);
+    const stormFx = makeStormEffect(mats);
+    stormCloud.add(stormFx.group);
+    place(stormCloud, 0, 2.45, -0.1, 0.28);
+
+    // Levitating emerald & brass composure shield between both courtyards
+    const shield = new THREE.Group();
+    const sRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.07, 12, 24), mats.brass);
+    const sCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.tealLight);
+    shield.add(sRing, sCore);
+    const shA = place(enableShadows(shield), 0, 1.05, 0.38, 0.26);
+    place(makePaperFanTree(mats, 1.2, mats.leafAutumn), -2.25, 0.08, 0.3, 0.26);
+    place(makePaperFanTree(mats, 1.2, mats.leafSage), 2.25, 0.08, 0.3, 0.3);
+
+    updaters.push((t, dt, energy) => {
+      shA.position.y = 1.05 + Math.sin(t * 2.0) * 0.09 + energy * 0.22;
+      sCore.rotation.y = t * 1.8;
+      sRing.rotation.z = t * 0.6;
       stormFx.bolt.visible = Math.sin(t * 2.4) > 0.92 || energy > 0.35;
       stormFx.drops.forEach((d) => {
         d.position.y -= d.userData.speed * dt;
         if (d.position.y < -1.9) d.position.y = d.userData.startY;
       });
     });
+  } else if (chapterKey === 'ch-09') {
+    // CH 09 — SALARY NEGOTIATION: Brass Balance Scale rising on value + Total Opportunity Vault!
+    place(makeRopePier(mats, 4.4, 1.8, 6, 0.1), 0, 0.04, -0.12, 0.04);
+
+    // Sculpted Brass Justice/Value Balance Scale at center
+    const scaleG = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.14, 20), mats.darkWood);
+    base.position.y = 0.07;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.48, 14), mats.brass);
+    pole.position.y = 0.8;
+    const beam = new THREE.Group();
+    beam.position.y = 1.46;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.07, 0.08), mats.brass);
+    const panL = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.22, 0.12, 18), mats.amber);
+    panL.position.set(-0.78, -0.35, 0);
+    const panR = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.22, 0.12, 18), mats.teal);
+    panR.position.set(0.78, -0.35, 0);
+    const gemR = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.windowWarm);
+    gemR.position.set(0.78, -0.14, 0);
+    beam.add(bar, panL, panR, gemR);
+    scaleG.add(base, pole, beam);
+    place(enableShadows(scaleG), 0, 0.12, 0.08, 0.16);
+
+    place(makeLogCabin(mats, 0.68), -1.78, 0.12, -0.22, 0.2);
+    place(makeArchedPalace(mats, 0.72), 1.78, 0.12, -0.22, 0.24);
+    addPuffyClouds([
+      [-1.3, 2.8, -0.8, 0.8],
+      [1.3, 2.75, -0.8, 0.8]
+    ]);
+    updaters.push((t, _dt, energy) => {
+      beam.rotation.z = Math.sin(t * 1.4) * 0.08 + energy * 0.12;
+      gemR.rotation.y = t * 2.0;
+    });
+  } else if (chapterKey === 'ch-10') {
+    // CH 10 — WHAT TO DO AFTER GETTING A JOB?: Ascendant 90-Day Staircase + Fuel Tank Beacon + Harmony Pond
+    const stairsG = new THREE.Group();
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22 + i * 0.22, 0.85), i % 2 === 0 ? mats.teal : mats.tealLight);
+      step.position.set(-1.35 + i * 0.65, (0.22 + i * 0.22) / 2, 0);
+      stairsG.add(step);
+    });
+    const fuelOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.windowWarm);
+    fuelOrb.position.set(1.25, 1.56, 0);
+    stairsG.add(fuelOrb);
+    place(enableShadows(stairsG), -0.1, 0.08, -0.12, 0.14);
+
+    place(makeRoundPine(mats, 1.35), -2.25, 0.08, -0.45, 0.22);
+    place(makeBranchingTree(mats, 1.1), 2.15, 0.08, -0.35, 0.26);
+    const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.06, 24), mats.water);
+    place(pool, 0.2, 0.06, 0.85, 0.2, { rise: 0.04 });
+    addPuffyClouds([
+      [-1.25, 2.85, -0.78, 0.84],
+      [1.35, 2.7, -0.75, 0.8]
+    ]);
+    addBirds(3, 2.55);
+    updaters.push((t, _dt, energy) => {
+      fuelOrb.rotation.y = t * 1.8;
+      fuelOrb.position.y = 1.56 + Math.sin(t * 2.4) * 0.09 + energy * 0.24;
+    });
+  } else if (chapterKey === 'ch-11') {
+    // CH 11 — WHAT IS A CAREER PIVOT?: Lagoon + Old Tilting Boat vs Bright Designed Tugboat + Stepping Bridge
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.25, 0.08, 32), mats.water);
+    basin.scale.set(1.2, 1, 0.78);
+    place(basin, 0, 0.05, 0.08, 0.04, { rise: 0.04 });
+
+    const oldBoat = makeTugboat(mats, 0.72, false);
+    const oldA = place(oldBoat, -1.45, 0.1, 0.15, 0.14);
+    oldA.rotation.z = -0.14;
+
+    const newBoat = makeTugboat(mats, 1.0, true);
+    const newA = place(newBoat, 1.38, 0.16, 0.08, 0.22);
+
+    place(makeRopePier(mats, 1.45, 0.65, 4, 0.22), -0.05, 0.12, -0.35, 0.18);
+    place(makePaperFanTree(mats, 1.28, mats.leafAutumn), -2.25, 0.1, -0.58, 0.24);
+    place(makePaperFanTree(mats, 1.35, mats.leafSage), 2.25, 0.1, -0.55, 0.28);
+    addPuffyClouds([
+      [-1.35, 2.8, -0.75, 0.85],
+      [1.25, 2.75, -0.8, 0.85]
+    ]);
+    addBirds(4, 2.55);
+
+    updaters.push((t, _dt, energy) => {
+      oldA.position.y = 0.08 + Math.sin(t * 1.4) * 0.025;
+      newA.position.y = 0.16 + Math.sin(t * 2.2) * 0.05 + energy * 0.18;
+      newA.rotation.z = Math.sin(t * 1.6) * 0.04;
+    });
   } else {
-    // CHAPTER 09 — DIRECT HOMAGE TO REF #3! Golden layered canyon ridges + palace vault + turquoise basin
-    // + orange/sage paper fan trees + soaring birds + levitating emerald-gold shield!
+    // CH 12 — CONCLUSION & LEGACY: Golden layered canyon ridges + sanctuary palace + turquoise pool + glowing pen crystal
     place(makeMountainRidge(mats, 4.2, 2.35, mats.rockDark), -0.95, 0.08, -1.12, 0.06);
     place(makeMountainRidge(mats, 3.6, 2.05, mats.rockMid), 1.15, 0.08, -0.95, 0.1);
     place(makeMountainRidge(mats, 2.6, 1.55, mats.rockGold), -0.15, 0.08, -0.78, 0.14);
 
-    // Recessed turquoise pool right in front of the golden arched palace
     const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.5, 0.08, 28), mats.water);
     pool.scale.set(1.25, 1, 0.65);
     place(pool, 0, 0.06, 0.58, 0.12, { rise: 0.04 });
 
     place(makeArchedPalace(mats, 1.05), 0, 0.12, -0.35, 0.18);
-
-    // Autumn-orange & sage layered paper fan trees framing both sides (Ref #3!)
     place(makePaperFanTree(mats, 1.48, mats.leafAutumn), 1.88, 0.08, 0.18, 0.24);
     place(makePaperFanTree(mats, 1.25, mats.leafGold), -1.85, 0.08, 0.12, 0.26);
     place(makePaperFanTree(mats, 1.0, mats.leafSage), 1.45, 0.08, 0.62, 0.3);

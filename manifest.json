@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "શિપમેન્ટ SOP 3D માર્ગદર્શિકા",
-  "short_name": "SOP પુસ્તક",
-  "description": "સ્ટોર શિપમેન્ટ SOP શીખવા માટે ઓફલાઇન, ઇન્ટરેક્ટિવ 3D ગુજરાતી પુસ્તક.",
+  "name": "Escape the System: Break the Job Trap",
+  "short_name": "Job Trap Book",
+  "description": "Master interviews, understand psychology, and take control of your career path — Interactive 3D Edition by Chirag Joshi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0f766e",
-  "background_color": "#e8f3f1",
-  "lang": "gu",
+  "theme_color": "#2c7ec1",
+  "background_color": "#0b1929",
+  "lang": "en",
   "icons": [
     {
       "src": "./assets/icons/icon-192.png",

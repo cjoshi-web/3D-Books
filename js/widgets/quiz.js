@@ -1,3 +1,5 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playSoftError, playSuccess } from '../core/sound.js';
 
 export function renderQuiz(block, blockId) {
@@ -31,11 +33,11 @@ export function bindQuizzes(root, blocksMap) {
         if (chosen === quiz.answerIndex) {
           btn.classList.add('is-correct');
           playSuccess();
-          feedback.innerHTML = `<strong style="color:var(--state-ok);">સાચો જવાબ!</strong> ${quiz.explanation}`;
+          feedback.innerHTML = `<strong style="color:var(--state-ok);">${t(state.lang, 'quizCorrect')}</strong> ${quiz.explanation}`;
         } else {
           btn.classList.add('is-wrong');
           playSoftError();
-          feedback.innerHTML = `<strong style="color:var(--state-danger);">ફરી પ્રયાસ કરો.</strong> ${quiz.hint || quiz.explanation}`;
+          feedback.innerHTML = `<strong style="color:var(--state-danger);">${t(state.lang, 'quizWrong')}</strong> ${quiz.hint || quiz.explanation}`;
         }
       });
     });

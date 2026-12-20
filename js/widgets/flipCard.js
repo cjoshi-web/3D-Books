@@ -1,3 +1,5 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playClick } from '../core/sound.js';
 
 export function renderFlipCards(block) {
@@ -9,11 +11,11 @@ export function renderFlipCards(block) {
           <div class="flip-face flip-front">
             <div class="flip-title">${c.frontTitle}</div>
             <div style="font-size:0.82em; color:var(--ink-secondary);">${c.frontSub || ''}</div>
-            <div class="flip-hint">જવાબ જોવા ટેપ કરો</div>
+            <div class="flip-hint">${t(state.lang, 'tapToReveal')}</div>
           </div>
           <div class="flip-face flip-back">
             <div>${c.backText}</div>
-            <div class="flip-hint">પાછળ ફરવા ફરી ટેપ કરો</div>
+            <div class="flip-hint">${t(state.lang, 'tapToFlipBack')}</div>
           </div>
         </div>
       </div>`

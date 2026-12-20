@@ -1,24 +1,42 @@
-import { BOOK_CONFIG } from '../core/config.js';
-import { CHAPTERS } from '../../content/book-index.js';
+import { getChapters } from '../../content/book-index.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { state, persistPrefs, toggleBookmark } from '../core/state.js';
 import { playPageFlip, playClick, playMagicOpen, playSuccess } from '../core/sound.js';
 import { buildAllPages, renderPageInner, bindPageInteractions } from './renderer.js';
+import { renderLangSwitcherHtml, renderStyleTriggerHtml, toggleStylePopover } from './toolbar.js';
 
 export function isMobileView() {
   return window.innerWidth < 960;
 }
 
-function getTitleForPage(pageIdx) {
-  if (pageIdx < 2) return BOOK_CONFIG.title;
-  const ch = CHAPTERS[Math.min(CHAPTERS.length - 1, Math.floor((pageIdx - 2) / 2))];
-  return ch ? ch.title : BOOK_CONFIG.title;
+function getChapterStartPage(chapters, chIdx) {
+  let offset = 0;
+  for (let i = 0; i < chIdx && i < chapters.length; i++) {
+    offset += chapters[i].spreads ? chapters[i].spreads.length * 2 : 2;
+  }
+  return offset;
+}
+
+function getTitleForPage(pageIdx, lang = state.lang) {
+  const chapters = getChapters(lang);
+  let cursor = 0;
+  for (const ch of chapters) {
+    const count = ch.spreads ? ch.spreads.length * 2 : 2;
+    if (pageIdx < cursor + count) return ch.title;
+    cursor += count;
+  }
+  return chapters[0]?.title || t(lang, 'title');
 }
 
 export function createBookEngine(container, callbacks) {
-  const pages = buildAllPages();
+  let pages = buildAllPages(state.lang);
   let isFlipping = false;
   let pendingFlipTimer = null;
+
+  function rebuildPages() {
+    pages = buildAllPages(state.lang);
+  }
 
   function getMaxPageIndex() {
     return isMobileView() ? pages.length - 1 : Math.max(0, pages.length - 2);
@@ -35,7 +53,7 @@ export function createBookEngine(container, callbacks) {
 
   function pageMarkup(pageObj, renderedHtml, side, extraHeaderRight, showCorner = false) {
     const corner = showCorner
-      ? `<button type="button" class="corner-curl" id="corner-next" title="આગળનું પાનું" aria-label="આગળનું પાનું"></button>`
+      ? `<button type="button" class="corner-curl" id="corner-next" title="${t(state.lang, 'nextPage')}" aria-label="${t(state.lang, 'nextPage')}"></button>`
       : '';
     return `
       <div class="page-header">
@@ -53,48 +71,59 @@ export function createBookEngine(container, callbacks) {
 
   // Minimal floating cover chrome — 100% unobstructed view of the floating 3D book!
   function renderCover() {
-    const hasResume = state.pageIndex > 0;
-    const themeBtns = BOOK_CONFIG.themes
-      .map(
-        (t) => `<button type="button" class="theme-btn ${state.theme === t.id ? 'is-active' : ''}" data-cover-theme="${t.id}">${t.label}</button>`
-      )
-      .join('');
+    const lang = state.lang;
+    const hasResume = state.pageIndex > 0 && state.pageIndex < pages.length;
 
     container.innerHTML = `
       <div class="floating-hud-cover">
-        <p class="floating-cover-hint">પુસ્તક પર ક્લિક કરો — ઝૂમ થઈને પોપ-અપ ખૂલશે</p>
+        <p class="floating-cover-hint">${t(lang, 'coverHint')}</p>
         <div class="cover-cta-buttons">
           <button type="button" class="btn-primary" id="btn-open-book">
             ${icon('bookOpen', 18)}
-            <span>પુસ્તક ખોલો</span>
+            <span>${t(lang, 'openBook')}</span>
           </button>
           ${
             hasResume
-              ? `<button type="button" class="btn-secondary" id="btn-resume-book">છેલ્લું પાનું (પૃ. ${state.pageIndex + 1})</button>`
+              ? `<button type="button" class="btn-secondary" id="btn-resume-book">${t(lang, 'resume', { page: state.pageIndex + 1 })}</button>`
               : ''
           }
         </div>
-        <div class="theme-segmented" role="group" aria-label="પુસ્તક થીમ પસંદ કરો">${themeBtns}</div>
+        <div class="cover-pills-row">
+          ${renderLangSwitcherHtml(false)}
+          ${renderStyleTriggerHtml('cover-style-btn', lang)}
+        </div>
       </div>
     `;
 
     container.querySelector('#btn-open-book')?.addEventListener('click', () => openToPopup(0));
     container.querySelector('#btn-resume-book')?.addEventListener('click', () => openToPopup(state.pageIndex));
-    container.querySelectorAll('[data-cover-theme]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        callbacks.onSetTheme?.(btn.dataset.coverTheme);
-        renderCover();
-      });
+    container.querySelectorAll('[data-lang-set]').forEach((btn) => {
+      btn.addEventListener('click', () => callbacks.onSetLang?.(btn.dataset.langSet));
+    });
+    container.querySelector('#cover-style-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playClick();
+      toggleStylePopover(callbacks, { coverMode: true });
     });
   }
 
   // Unobstructed 3D Pop-Up Inspection HUD (chapter badge + Read Page CTA, zero center panels!)
   function renderPopupHud() {
+    const lang = state.lang;
+    const chapters = getChapters(lang);
     const idx = clampSpreadIndex(state.pageIndex);
-    const chIdx = idx < 2 ? -1 : Math.floor((idx - 2) / 2);
-    const ch = chIdx >= 0 ? CHAPTERS[chIdx] : null;
-    const kicker = ch ? `પ્રકરણ ${ch.number} / ${CHAPTERS.length}` : 'પરિચય · 3D વિશ્વ';
-    const heading = ch ? ch.title : BOOK_CONFIG.title;
+    const pageObj = pages[idx] || pages[0];
+    const ch = pageObj?.chapter || chapters[0];
+    const isIntro = !ch || ch.id === 'intro';
+    const isClosing = Boolean(ch?.isClosing);
+    const totalNumbered = Math.max(1, chapters.filter((c) => c.id !== 'intro' && !c.isClosing).length);
+    const kicker = isIntro
+      ? t(lang, 'popupOverviewKicker')
+      : isClosing
+        ? t(lang, 'closingKicker')
+        : t(lang, 'popupChapterKicker', { num: ch.number, total: totalNumbered });
+    const heading = ch ? ch.title : t(lang, 'title');
+    const storyHook = ch?.subtitle || '';
 
     container.innerHTML = `
       <div class="floating-hud-popup">
@@ -102,10 +131,11 @@ export function createBookEngine(container, callbacks) {
           <div class="popup-caption-text">
             <span class="popup-caption-kicker">${kicker}</span>
             <h1 class="popup-caption-title">${heading}</h1>
+            ${storyHook ? `<p class="popup-caption-hook">${storyHook}</p>` : ''}
           </div>
           <button type="button" class="btn-primary btn-compact" id="btn-enter-read">
             ${icon('bookOpen', 16)}
-            <span>પાનું વાંચો</span>
+            <span>${t(lang, 'readPage')}</span>
           </button>
         </div>
       </div>
@@ -116,7 +146,7 @@ export function createBookEngine(container, callbacks) {
 
   function renderPageObj(pageObj) {
     return renderPageInner(pageObj, {
-      onGoChapter: (chIdx) => goToPage(chIdx * 2 + 2),
+      onGoChapter: (chIdx) => goToPage(getChapterStartPage(getChapters(state.lang), chIdx)),
       onOpenGlossary: callbacks.onOpenGlossary,
       onToast: callbacks.onToast
     });
@@ -124,13 +154,13 @@ export function createBookEngine(container, callbacks) {
 
   function bindOpenBookHandlers(allBlocks) {
     bindPageInteractions(container, allBlocks, {
-      onGoChapter: (chIdx) => goToPage(chIdx * 2 + 2),
+      onGoChapter: (chIdx) => goToPage(getChapterStartPage(getChapters(state.lang), chIdx)),
       onOpenGlossary: callbacks.onOpenGlossary,
       onToast: callbacks.onToast,
       onChapterDoneChange: (done, opts) => {
         if (done) callbacks.onMagicBurst?.(0.85);
         if (!opts?.silentToast) {
-          callbacks.onToast?.(done ? 'પ્રકરણ પૂર્ણ થયું!' : 'પ્રકરણ સ્થિતિ બદલાઈ');
+          callbacks.onToast?.(done ? t(state.lang, 'chapterCompletedToast') : t(state.lang, 'chapterUpdatedToast'));
         }
         renderOpenBook(null, { noStagger: true });
         callbacks.onStateSync?.();
@@ -217,7 +247,7 @@ export function createBookEngine(container, callbacks) {
 
     container.innerHTML = `
       <div class="book-frame ${enterClass} ${noStaggerClass}">
-        <button type="button" class="book-nav-edge prev" id="edge-prev" ${!canPrev ? 'disabled' : ''} aria-label="પાછલું પાનું">
+        <button type="button" class="book-nav-edge prev" id="edge-prev" ${!canPrev ? 'disabled' : ''} aria-label="${t(state.lang, 'prevPage')}">
           ${icon('chevronLeft', 22)}
         </button>
 
@@ -225,7 +255,7 @@ export function createBookEngine(container, callbacks) {
           <div class="book-stack left" style="transform: scaleX(${leftStackScale.toFixed(2)}); opacity:${safeIdx === 0 ? 0.28 : 0.95};"></div>
           <div class="book-stack right" style="transform: scaleX(${rightStackScale.toFixed(2)}); opacity:${!canNext ? 0.28 : 0.95};"></div>
           <div class="book-crease"></div>
-          <button type="button" class="open-ribbon ${isBookmarked ? 'is-visible' : ''}" id="open-ribbon-btn" title="બુકમાર્ક રિબન ખેંચો" aria-label="બુકમાર્ક ટોગલ કરો"></button>
+          <button type="button" class="open-ribbon ${isBookmarked ? 'is-visible' : ''}" id="open-ribbon-btn" title="${t(state.lang, 'toggleBookmark')}" aria-label="${t(state.lang, 'toggleBookmark')}"></button>
 
           <article class="book-page left ${mobileSlideClass}">
             ${pageMarkup(leftPage, leftRendered.html, 'left', leftHeaderMeta, false)}
@@ -241,7 +271,7 @@ export function createBookEngine(container, callbacks) {
           }
         </div>
 
-        <button type="button" class="book-nav-edge next" id="edge-next" ${!canNext ? 'disabled' : ''} aria-label="આગળનું પાનું">
+        <button type="button" class="book-nav-edge next" id="edge-next" ${!canNext ? 'disabled' : ''} aria-label="${t(state.lang, 'nextPage')}">
           ${icon('chevronRight', 22)}
         </button>
       </div>
@@ -470,7 +500,9 @@ export function createBookEngine(container, callbacks) {
   });
 
   return {
-    pages,
+    get pages() { return pages; },
+    rebuildPages,
+    getTitleForPage,
     render,
     openToPopup,
     showPopupMode,

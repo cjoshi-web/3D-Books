@@ -1,7 +1,7 @@
 /* =====================================================================
-   Themes — Pure CSS Variables (Zero External Dependencies)
-   Default: encyclopedia (Colorful Encyclopedia)
-   Others:  cream (Warm Classic Paper) | dark (Modern Dark Desk)
+   Themes — 10 Curated Next-Gen Reading & 3D Studio Styles
+   Original 4: encyclopedia | vintage | cream | dark
+   New 6:      sakura | emerald | obsidian | nordic | aurora | sunset
    ===================================================================== */
 
 :root,
@@ -12,7 +12,7 @@
   --surface-paper-alt: #f4f8f9;
   --surface-subtle: #ecf3f4;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-glass: rgba(255, 255, 255, 0.92);
   --surface-glass-border: rgba(15, 23, 42, 0.1);
 
   --ink-primary: #102027;
@@ -46,6 +46,11 @@
   --book-crease: rgba(16, 32, 39, 0.14);
   --book-shadow: 0 32px 64px -20px rgba(15, 38, 46, 0.34), 0 12px 24px -10px rgba(15, 38, 46, 0.2);
   --card-shadow: 0 6px 18px -10px rgba(16, 32, 39, 0.16);
+  --chrome-ink: #102027;
+  --chrome-ink-muted: #4b616b;
+  --chrome-kicker: #0f766e;
+  --chrome-hover-bg: rgba(15, 118, 110, 0.1);
+  --chrome-sep: rgba(16, 32, 39, 0.14);
 }
 
 [data-theme="cream"] {
@@ -55,7 +60,7 @@
   --surface-paper-alt: #f3ecde;
   --surface-subtle: #ebe1ce;
   --surface-elevated: #fffcf5;
-  --surface-glass: rgba(251, 247, 239, 0.88);
+  --surface-glass: rgba(251, 247, 239, 0.94);
   --surface-glass-border: rgba(82, 58, 36, 0.14);
 
   --ink-primary: #2a2118;
@@ -89,6 +94,11 @@
   --book-crease: rgba(42, 33, 24, 0.18);
   --book-shadow: 0 34px 66px -20px rgba(42, 30, 18, 0.42), 0 12px 24px -10px rgba(42, 30, 18, 0.24);
   --card-shadow: 0 6px 18px -10px rgba(42, 30, 18, 0.18);
+  --chrome-ink: #2a2118;
+  --chrome-ink-muted: #5c4b3a;
+  --chrome-kicker: #1e4d45;
+  --chrome-hover-bg: rgba(30, 77, 69, 0.1);
+  --chrome-sep: rgba(68, 49, 31, 0.16);
 }
 
 [data-theme="dark"] {
@@ -98,8 +108,8 @@
   --surface-paper-alt: #1c2836;
   --surface-subtle: #223142;
   --surface-elevated: #1e2b3a;
-  --surface-glass: rgba(20, 29, 40, 0.86);
-  --surface-glass-border: rgba(226, 232, 240, 0.12);
+  --surface-glass: rgba(18, 28, 39, 0.92);
+  --surface-glass-border: rgba(226, 232, 240, 0.14);
 
   --ink-primary: #edf2f7;
   --ink-secondary: #cbd5e1;
@@ -134,6 +144,11 @@
   --card-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
   --magic-glow: rgba(251, 191, 36, 0.5);
   --paper-vignette: transparent;
+  --chrome-ink: #edf2f7;
+  --chrome-ink-muted: #94a3b8;
+  --chrome-kicker: #5eead4;
+  --chrome-hover-bg: rgba(148, 163, 184, 0.16);
+  --chrome-sep: rgba(226, 232, 240, 0.18);
 }
 
 /* Vintage Lost Ancient Book — Aged Parchment, Worn Leather & Candlelit Brass */
@@ -144,8 +159,8 @@
   --surface-paper-alt: #e4d1a7;
   --surface-subtle: #dac394;
   --surface-elevated: #f5ead1;
-  --surface-glass: rgba(38, 25, 16, 0.86);
-  --surface-glass-border: rgba(214, 173, 96, 0.3);
+  --surface-glass: rgba(34, 22, 14, 0.92);
+  --surface-glass-border: rgba(214, 173, 96, 0.34);
 
   --ink-primary: #2c1e12;
   --ink-secondary: #493421;
@@ -180,29 +195,381 @@
   --card-shadow: 0 10px 26px -10px rgba(10, 5, 2, 0.45);
   --magic-glow: rgba(245, 193, 86, 0.72);
   --paper-vignette: inset 0 0 64px rgba(120, 76, 28, 0.24), inset 0 0 14px rgba(72, 44, 16, 0.2);
+  --chrome-ink: #f3e3c3;
+  --chrome-ink-muted: #d8c096;
+  --chrome-kicker: #f4c96b;
+  --chrome-hover-bg: rgba(214, 173, 96, 0.18);
+  --chrome-sep: rgba(214, 173, 96, 0.26);
 }
 
-[data-theme="vintage"] .topbar,
-[data-theme="vintage"] .reader-toolbar {
-  color: #f3e3c3;
+/* =====================================================================
+   NEW #5: Sakura — Japanese Washi Stationery & Cherry Blossom Edition
+   ===================================================================== */
+[data-theme="sakura"] {
+  --desk-bg: radial-gradient(circle at 20% 14%, #f8dde4 0%, #f3e5e9 48%, #eadbe0 100%);
+  --desk-grid: rgba(158, 47, 84, 0.045);
+  --surface-paper: #fefafb;
+  --surface-paper-alt: #f8eff2;
+  --surface-subtle: #f1e3e8;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(254, 248, 250, 0.92);
+  --surface-glass-border: rgba(140, 52, 82, 0.14);
+
+  --ink-primary: #2b1a22;
+  --ink-secondary: #513743;
+  --ink-muted: #755565;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(98, 44, 68, 0.12);
+  --border-strong: rgba(98, 44, 68, 0.22);
+
+  --accent-primary: #b02e56;
+  --accent-primary-hover: #8f2244;
+  --accent-primary-soft: rgba(176, 46, 86, 0.1);
+  --accent-secondary: #3f6f5e;
+  --accent-secondary-soft: rgba(63, 111, 94, 0.11);
+  --accent-gold: #a66a2e;
+  --accent-gold-bg: #faece0;
+
+  --state-ok: #266b4c;
+  --state-ok-bg: #ebf7f1;
+  --state-warn: #9f5a12;
+  --state-warn-bg: #fdf4e8;
+  --state-danger: #a82038;
+  --state-danger-bg: #fdeef1;
+
+  --book-cover-bg: linear-gradient(155deg, #8b2848 0%, #6b1d39 58%, #47162b 100%);
+  --book-spine-bg: linear-gradient(90deg, #421225 0%, #6e1f3b 50%, #481529 100%);
+  --book-edge-color: #f3e4e8;
+  --book-edge-line: rgba(140, 74, 96, 0.26);
+  --book-ribbon: #d4899e;
+  --book-crease: rgba(90, 32, 54, 0.14);
+  --book-shadow: 0 32px 64px -20px rgba(96, 32, 56, 0.28), 0 12px 24px -10px rgba(96, 32, 56, 0.18);
+  --card-shadow: 0 6px 18px -10px rgba(96, 32, 56, 0.15);
+  --chrome-ink: #2b1a22;
+  --chrome-ink-muted: #6c4d5b;
+  --chrome-kicker: #b02e56;
+  --chrome-hover-bg: rgba(176, 46, 86, 0.1);
+  --chrome-sep: rgba(98, 44, 68, 0.16);
 }
 
-[data-theme="vintage"] .topbar-brand,
-[data-theme="vintage"] .btn-icon,
-[data-theme="vintage"] .mobile-page-counter {
-  color: #f3e3c3;
+/* =====================================================================
+   NEW #6: Botanical — Kew Conservatory Sage & Heritage Emerald Folio
+   ===================================================================== */
+[data-theme="emerald"] {
+  --desk-bg: radial-gradient(circle at 22% 14%, #d5e7d9 0%, #e1ece3 50%, #d3e1d6 100%);
+  --desk-grid: rgba(22, 92, 62, 0.05);
+  --surface-paper: #f6faf6;
+  --surface-paper-alt: #ebf3ec;
+  --surface-subtle: #dfebe0;
+  --surface-elevated: #fcfefb;
+  --surface-glass: rgba(246, 250, 246, 0.93);
+  --surface-glass-border: rgba(22, 74, 52, 0.14);
+
+  --ink-primary: #14261c;
+  --ink-secondary: #334d3e;
+  --ink-muted: #526e5e;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(20, 56, 38, 0.12);
+  --border-strong: rgba(20, 56, 38, 0.22);
+
+  --accent-primary: #196846;
+  --accent-primary-hover: #125036;
+  --accent-primary-soft: rgba(25, 104, 70, 0.11);
+  --accent-secondary: #8c6218;
+  --accent-secondary-soft: rgba(140, 98, 24, 0.11);
+  --accent-gold: #9a6c16;
+  --accent-gold-bg: #f6eed9;
+
+  --state-ok: #166534;
+  --state-ok-bg: #e7f6ec;
+  --state-warn: #925a0a;
+  --state-warn-bg: #f8f1df;
+  --state-danger: #a22424;
+  --state-danger-bg: #f9eaea;
+
+  --book-cover-bg: linear-gradient(155deg, #1a4f38 0%, #123c2a 58%, #0d2b1e 100%);
+  --book-spine-bg: linear-gradient(90deg, #0b2419 0%, #164430 50%, #0d2a1e 100%);
+  --book-edge-color: #e4eadf;
+  --book-edge-line: rgba(42, 74, 54, 0.26);
+  --book-ribbon: #b5842a;
+  --book-crease: rgba(20, 52, 34, 0.16);
+  --book-shadow: 0 34px 66px -20px rgba(16, 48, 32, 0.34), 0 12px 24px -10px rgba(16, 48, 32, 0.2);
+  --card-shadow: 0 6px 18px -10px rgba(16, 48, 32, 0.16);
+  --chrome-ink: #14261c;
+  --chrome-ink-muted: #456252;
+  --chrome-kicker: #196846;
+  --chrome-hover-bg: rgba(25, 104, 70, 0.1);
+  --chrome-sep: rgba(20, 56, 38, 0.15);
 }
 
-[data-theme="vintage"] .btn-icon:hover {
-  background: rgba(214, 173, 96, 0.16);
-  color: #fff6e0;
+/* =====================================================================
+   NEW #7: Obsidian — Architectural OLED Gallery & Brushed Champagne Gold
+   ===================================================================== */
+[data-theme="obsidian"] {
+  --desk-bg: radial-gradient(circle at 50% 18%, #1d1c20 0%, #101012 56%, #08080a 100%);
+  --desk-grid: rgba(217, 165, 87, 0.035);
+  --surface-paper: #161619;
+  --surface-paper-alt: #1d1d21;
+  --surface-subtle: #25252b;
+  --surface-elevated: #212126;
+  --surface-glass: rgba(18, 18, 22, 0.92);
+  --surface-glass-border: rgba(217, 165, 87, 0.24);
+
+  --ink-primary: #efeee9;
+  --ink-secondary: #cbc9c1;
+  --ink-muted: #98968d;
+  --ink-inverse: #0f0f12;
+
+  --border-hairline: rgba(239, 238, 233, 0.11);
+  --border-strong: rgba(239, 238, 233, 0.22);
+
+  --accent-primary: #dca857;
+  --accent-primary-hover: #ecc075;
+  --accent-primary-soft: rgba(220, 168, 87, 0.15);
+  --accent-secondary: #9fb0c2;
+  --accent-secondary-soft: rgba(159, 176, 194, 0.14);
+  --accent-gold: #e5b76b;
+  --accent-gold-bg: rgba(220, 168, 87, 0.15);
+
+  --state-ok: #4ade80;
+  --state-ok-bg: rgba(74, 222, 128, 0.12);
+  --state-warn: #eab308;
+  --state-warn-bg: rgba(234, 179, 8, 0.14);
+  --state-danger: #f87171;
+  --state-danger-bg: rgba(248, 113, 113, 0.14);
+
+  --book-cover-bg: linear-gradient(155deg, #272529 0%, #17171a 56%, #0c0c0e 100%);
+  --book-spine-bg: linear-gradient(90deg, #0b0b0d 0%, #242226 50%, #0d0d10 100%);
+  --book-edge-color: #2f2e34;
+  --book-edge-line: rgba(220, 168, 87, 0.2);
+  --book-ribbon: #dca857;
+  --book-crease: rgba(0, 0, 0, 0.55);
+  --book-shadow: 0 42px 86px -16px rgba(0, 0, 0, 0.85), 0 16px 34px -10px rgba(0, 0, 0, 0.65);
+  --card-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
+  --magic-glow: rgba(220, 168, 87, 0.56);
+  --chrome-ink: #efeee9;
+  --chrome-ink-muted: #b3b0a7;
+  --chrome-kicker: #e5b76b;
+  --chrome-hover-bg: rgba(220, 168, 87, 0.16);
+  --chrome-sep: rgba(239, 238, 233, 0.16);
 }
 
-[data-theme="vintage"] .btn-icon.is-active {
-  background: rgba(214, 173, 96, 0.24);
-  color: #f7cf78;
+/* =====================================================================
+   NEW #8: Glacier — Scandinavian Arctic Editorial & Cobalt Precision
+   ===================================================================== */
+[data-theme="nordic"] {
+  --desk-bg: radial-gradient(circle at 24% 12%, #d4e4f3 0%, #e4edf6 52%, #d7e3ef 100%);
+  --desk-grid: rgba(29, 95, 167, 0.045);
+  --surface-paper: #f8fbff;
+  --surface-paper-alt: #edf3fa;
+  --surface-subtle: #e2ebf5;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(248, 251, 255, 0.93);
+  --surface-glass-border: rgba(24, 62, 108, 0.12);
+
+  --ink-primary: #112032;
+  --ink-secondary: #314760;
+  --ink-muted: #536b85;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(18, 42, 72, 0.1);
+  --border-strong: rgba(18, 42, 72, 0.2);
+
+  --accent-primary: #1c5ba6;
+  --accent-primary-hover: #154887;
+  --accent-primary-soft: rgba(28, 91, 166, 0.1);
+  --accent-secondary: #0f7688;
+  --accent-secondary-soft: rgba(15, 118, 136, 0.1);
+  --accent-gold: #3c6997;
+  --accent-gold-bg: #e5eff9;
+
+  --state-ok: #0c6e5b;
+  --state-ok-bg: #e6f6f2;
+  --state-warn: #9a5d0c;
+  --state-warn-bg: #fbf3e2;
+  --state-danger: #ad2636;
+  --state-danger-bg: #fbecef;
+
+  --book-cover-bg: linear-gradient(155deg, #214e7a 0%, #173a5e 58%, #0f2742 100%);
+  --book-spine-bg: linear-gradient(90deg, #0d2239 0%, #1b4269 50%, #102a45 100%);
+  --book-edge-color: #e6eef7;
+  --book-edge-line: rgba(64, 96, 134, 0.24);
+  --book-ribbon: #3888cc;
+  --book-crease: rgba(16, 40, 72, 0.14);
+  --book-shadow: 0 32px 64px -20px rgba(18, 44, 78, 0.3), 0 12px 24px -10px rgba(18, 44, 78, 0.18);
+  --card-shadow: 0 6px 18px -10px rgba(18, 44, 78, 0.15);
+  --chrome-ink: #112032;
+  --chrome-ink-muted: #455e7a;
+  --chrome-kicker: #1c5ba6;
+  --chrome-hover-bg: rgba(28, 91, 166, 0.1);
+  --chrome-sep: rgba(18, 42, 72, 0.14);
 }
 
+/* =====================================================================
+   NEW #9: Aurora — Twilight Polar Indigo & Calm Mint Glow
+   ===================================================================== */
+[data-theme="aurora"] {
+  --desk-bg: radial-gradient(ellipse at 26% 12%, #1d3557 0%, #11162e 48%, #090c1c 100%);
+  --desk-grid: rgba(75, 227, 193, 0.045);
+  --surface-paper: #161c34;
+  --surface-paper-alt: #1d2442;
+  --surface-subtle: #252e52;
+  --surface-elevated: #202848;
+  --surface-glass: rgba(19, 25, 48, 0.92);
+  --surface-glass-border: rgba(125, 211, 252, 0.2);
+
+  --ink-primary: #eef2ff;
+  --ink-secondary: #cbd5f5;
+  --ink-muted: #93a3cf;
+  --ink-inverse: #0d1226;
+
+  --border-hairline: rgba(210, 222, 255, 0.12);
+  --border-strong: rgba(210, 222, 255, 0.24);
+
+  --accent-primary: #4be3c1;
+  --accent-primary-hover: #73eed2;
+  --accent-primary-soft: rgba(75, 227, 193, 0.14);
+  --accent-secondary: #a594f9;
+  --accent-secondary-soft: rgba(165, 148, 249, 0.15);
+  --accent-gold: #7dd3fc;
+  --accent-gold-bg: rgba(125, 211, 252, 0.14);
+
+  --state-ok: #4be3c1;
+  --state-ok-bg: rgba(75, 227, 193, 0.13);
+  --state-warn: #facc15;
+  --state-warn-bg: rgba(250, 204, 21, 0.14);
+  --state-danger: #fb7185;
+  --state-danger-bg: rgba(251, 113, 133, 0.15);
+
+  --book-cover-bg: linear-gradient(155deg, #2b2968 0%, #1d2152 55%, #122443 100%);
+  --book-spine-bg: linear-gradient(90deg, #101233 0%, #24245a 50%, #111538 100%);
+  --book-edge-color: #2c355b;
+  --book-edge-line: rgba(125, 211, 252, 0.22);
+  --book-ribbon: #4be3c1;
+  --book-crease: rgba(6, 8, 22, 0.52);
+  --book-shadow: 0 38px 76px -18px rgba(4, 8, 24, 0.78), 0 14px 30px -10px rgba(4, 8, 24, 0.58);
+  --card-shadow: 0 10px 24px -12px rgba(4, 8, 24, 0.58);
+  --magic-glow: rgba(75, 227, 193, 0.58);
+  --chrome-ink: #eef2ff;
+  --chrome-ink-muted: #a6b4de;
+  --chrome-kicker: #73eed2;
+  --chrome-hover-bg: rgba(75, 227, 193, 0.16);
+  --chrome-sep: rgba(210, 222, 255, 0.18);
+}
+
+/* =====================================================================
+   NEW #10: Oasis — Oman Golden-Hour Sandstone & Terracotta Travelogue
+   ===================================================================== */
+[data-theme="sunset"] {
+  --desk-bg: radial-gradient(circle at 22% 14%, #f4d3b8 0%, #f1e0ce 50%, #e7d1bc 100%);
+  --desk-grid: rgba(168, 72, 30, 0.045);
+  --surface-paper: #fdf8f2;
+  --surface-paper-alt: #f6ede2;
+  --surface-subtle: #eee1d2;
+  --surface-elevated: #fffcf8;
+  --surface-glass: rgba(253, 247, 240, 0.93);
+  --surface-glass-border: rgba(143, 56, 27, 0.14);
+
+  --ink-primary: #2d1b12;
+  --ink-secondary: #513728;
+  --ink-muted: #755644;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(102, 54, 28, 0.13);
+  --border-strong: rgba(102, 54, 28, 0.24);
+
+  --accent-primary: #b5471c;
+  --accent-primary-hover: #943813;
+  --accent-primary-soft: rgba(181, 71, 28, 0.11);
+  --accent-secondary: #1e5c7a;
+  --accent-secondary-soft: rgba(30, 92, 122, 0.11);
+  --accent-gold: #b87816;
+  --accent-gold-bg: #faecd4;
+
+  --state-ok: #1e6a4a;
+  --state-ok-bg: #e7f4ee;
+  --state-warn: #9c5a09;
+  --state-warn-bg: #fbf0dc;
+  --state-danger: #a5241e;
+  --state-danger-bg: #fae9e8;
+
+  --book-cover-bg: linear-gradient(155deg, #a6401f 0%, #822f18 55%, #552115 100%);
+  --book-spine-bg: linear-gradient(90deg, #4b1b10 0%, #7f2f18 50%, #521f13 100%);
+  --book-edge-color: #f0dfd0;
+  --book-edge-line: rgba(138, 86, 52, 0.28);
+  --book-ribbon: #1e5c7a;
+  --book-crease: rgba(88, 42, 18, 0.16);
+  --book-shadow: 0 34px 66px -20px rgba(92, 38, 16, 0.32), 0 12px 24px -10px rgba(92, 38, 16, 0.2);
+  --card-shadow: 0 6px 18px -10px rgba(92, 38, 16, 0.16);
+  --chrome-ink: #2d1b12;
+  --chrome-ink-muted: #6c4d3b;
+  --chrome-kicker: #b5471c;
+  --chrome-hover-bg: rgba(181, 71, 28, 0.11);
+  --chrome-sep: rgba(102, 54, 28, 0.16);
+}
+
+/* =====================================================================
+   Unified Chrome Styling (Token-Driven for All 10 Themes!)
+   ===================================================================== */
+[data-theme-tone="dark"] .topbar,
+[data-theme-tone="dark"] .reader-toolbar {
+  color: var(--chrome-ink);
+}
+
+[data-theme-tone="dark"] .topbar-brand,
+[data-theme-tone="dark"] .btn-icon,
+[data-theme-tone="dark"] .mobile-page-counter,
+[data-theme-tone="dark"] .toolbar-page-btn,
+[data-theme-tone="dark"] .style-trigger-btn {
+  color: var(--chrome-ink);
+}
+
+[data-theme-tone="dark"] .btn-icon:hover,
+[data-theme-tone="dark"] .toolbar-page-btn:hover,
+[data-theme-tone="dark"] .style-trigger-btn:hover {
+  background: var(--chrome-hover-bg);
+  color: #ffffff;
+}
+
+[data-theme-tone="dark"] .btn-icon.is-active {
+  background: var(--chrome-hover-bg);
+  color: var(--chrome-kicker);
+}
+
+[data-theme-tone="dark"] .toolbar-sep {
+  background: var(--chrome-sep);
+}
+
+[data-theme-tone="dark"] .floating-cover-hint,
+[data-theme-tone="dark"] .popup-caption-title {
+  color: var(--chrome-ink);
+}
+
+[data-theme-tone="dark"] .popup-caption-kicker {
+  color: var(--chrome-kicker);
+}
+
+[data-theme-tone="dark"] .btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--chrome-ink);
+  border-color: var(--surface-glass-border);
+}
+
+[data-theme-tone="dark"] .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme-tone="dark"] .book-nav-edge {
+  color: var(--chrome-ink);
+}
+
+[data-theme-tone="dark"] .book-nav-edge:hover:not(:disabled) {
+  background: var(--surface-glass);
+}
+
+/* Vintage Signature Gold Trim */
 [data-theme="vintage"] .theme-segmented {
   background: rgba(15, 9, 5, 0.45);
 }
@@ -214,10 +581,6 @@
 [data-theme="vintage"] .theme-btn.is-active {
   background: #8a4b14;
   color: #fdf6e7;
-}
-
-[data-theme="vintage"] .toolbar-sep {
-  background: rgba(214, 173, 96, 0.25);
 }
 
 [data-theme="vintage"] .cover-hero-caption {
@@ -238,6 +601,12 @@
   background: rgba(78, 52, 30, 0.95);
 }
 
+[data-theme="vintage"] .hardcover-frame {
+  border: 2px solid rgba(226, 184, 96, 0.62);
+  box-shadow: inset 0 0 0 3px rgba(56, 30, 16, 0.65), inset 0 0 0 4px rgba(226, 184, 96, 0.34);
+}
+
+/* Subtle Signature Paper Grain & Vignette Per Theme */
 [data-theme="vintage"] .book-page {
   background-image:
     radial-gradient(ellipse at 50% 44%, rgba(255, 250, 232, 0.34) 0%, rgba(212, 182, 128, 0.16) 72%, rgba(120, 76, 28, 0.24) 100%),
@@ -257,32 +626,40 @@
   box-shadow: inset 0 0 36px rgba(102, 76, 44, 0.08);
 }
 
-[data-theme="encyclopedia"] .surface-glass,
-[data-theme="encyclopedia"] {
-  --surface-glass: rgba(255, 255, 255, 0.92);
+[data-theme="sakura"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 82% 14%, rgba(244, 186, 206, 0.18) 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 88%, rgba(235, 198, 210, 0.14) 0%, transparent 46%);
+  box-shadow: inset 0 0 32px rgba(158, 68, 98, 0.06);
 }
 
-[data-theme="vintage"] {
-  --surface-glass: rgba(34, 22, 14, 0.92);
+[data-theme="emerald"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 84% 12%, rgba(164, 214, 182, 0.16) 0%, transparent 46%),
+    radial-gradient(ellipse at 12% 90%, rgba(182, 212, 186, 0.12) 0%, transparent 44%);
+  box-shadow: inset 0 0 30px rgba(20, 82, 52, 0.06);
 }
 
-[data-theme="cream"] {
-  --surface-glass: rgba(251, 247, 239, 0.94);
+[data-theme="nordic"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(190, 218, 246, 0.22) 0%, transparent 52%);
+  box-shadow: inset 0 0 28px rgba(24, 72, 128, 0.05);
 }
 
-[data-theme="dark"] {
-  --surface-glass: rgba(18, 28, 39, 0.92);
+[data-theme="sunset"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 85% 10%, rgba(244, 192, 148, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 15% 92%, rgba(226, 178, 134, 0.14) 0%, transparent 46%);
+  box-shadow: inset 0 0 34px rgba(143, 62, 26, 0.07);
 }
 
-[data-theme="vintage"] .hardcover-frame {
-  border: 2px solid rgba(226, 184, 96, 0.62);
-  box-shadow: inset 0 0 0 3px rgba(56, 30, 16, 0.65), inset 0 0 0 4px rgba(226, 184, 96, 0.34);
+[data-theme="obsidian"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(220, 168, 87, 0.06) 0%, transparent 52%);
 }
 
-[data-theme="vintage"] .book-nav-edge {
-  color: #f3e3c3;
-}
-
-[data-theme="vintage"] .book-nav-edge:hover:not(:disabled) {
-  background: rgba(74, 48, 28, 0.96);
+[data-theme="aurora"] .book-page {
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(75, 227, 193, 0.09) 0%, transparent 46%),
+    radial-gradient(ellipse at 84% 14%, rgba(165, 148, 249, 0.1) 0%, transparent 48%);
 }

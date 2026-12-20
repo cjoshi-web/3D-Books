@@ -1,5 +1,4 @@
-// Editorial 3D Art Plate Stage — Clean, unobstructed full-bleed Oman logistics renders
-// Subtle hover depth tilt, soft glass sheen, quiet caption underneath, refined click SFX
+// Editorial 3D Art Plate Stage — Clean interactive theme stage with local icon fallback & sound cues
 import {
   playShipHorn,
   playTruckHonk,
@@ -8,78 +7,23 @@ import {
   playSuccess,
   playClick
 } from '../core/sound.js';
+import { state } from '../core/state.js';
+import { getUi } from '../core/i18n.js';
 
 export const CLAY_SCENES = {
-  intro: {
-    image: './assets/images/art-ship.jpg',
-    label: 'GCC & ઓમાન શિપિંગ નેટવર્ક',
-    hint: 'ઓડિયો સાંભળવા ક્લિક કરો',
-    burst: 'મુસાફરી શરૂ!',
-    sound: 'horn'
-  },
-  'ch-01': {
-    image: './assets/images/art-packing.jpg',
-    label: 'આઉટબાઉન્ડ પેકિંગ & સ્કેન હબ',
-    hint: 'ક્લિક કરો — સ્કેન અપડેટ',
-    burst: 'સ્કેન & સીલ ✓',
-    sound: 'ping'
-  },
-  'ch-02': {
-    image: './assets/images/art-handover.jpg',
-    label: 'મેન્યુઅલ ટ્રાન્સફર નોટ & સહી',
-    hint: 'ક્લિક કરો — મંજૂરી સ્ટેમ્પ',
-    burst: 'સહી & સ્ટેમ્પ ✓',
-    sound: 'stamp'
-  },
-  'ch-03': {
-    image: './assets/images/art-dispatch.jpg',
-    label: 'કોર્પોરેટ ઇમેઇલ & કંટ્રોલ ટાવર',
-    hint: 'ક્લિક કરો — ડિસ્પેચ સંકેત',
-    burst: 'મેઇલ મોકલાયો',
-    sound: 'ping'
-  },
-  'ch-04': {
-    image: './assets/images/art-ship.jpg',
-    label: 'સમુદ્રી કાર્ગો જહાજ આગમન',
-    hint: 'ક્લિક કરો — જહાજનું હોર્ન',
-    burst: 'હોં… હોં…! ⚓',
-    sound: 'horn'
-  },
-  'ch-05': {
-    image: './assets/images/art-variance.jpg',
-    label: 'હવાઈ, દરિયાઈ & રોડ નિરીક્ષણ',
-    hint: 'ક્લિક કરો — તફાવત ચકાસો',
-    burst: 'તફાવત ચકાસાયો!',
-    sound: 'ping'
-  },
-  'ch-06': {
-    image: './assets/images/art-truck.jpg',
-    label: 'ઓમાન હાઇવે શેડ્યૂલ્ડ ડિલિવરી',
-    hint: 'ક્લિક કરો — ટ્રકનું હોર્ન',
-    burst: 'પીં… પીં…!',
-    sound: 'honk'
-  },
-  'ch-07': {
-    image: './assets/images/art-shuttle.jpg',
-    label: 'બેકડોર શટલ વાન ટ્રાન્સફર',
-    hint: 'ક્લિક કરો — શટલ અપડેટ',
-    burst: 'તાત્કાલિક ટ્રાન્સફર!',
-    sound: 'honk'
-  },
-  'ch-08': {
-    image: './assets/images/art-tracking.jpg',
-    label: 'લાઇવ GPS રૂટ & ટ્રેકિંગ',
-    hint: 'ક્લિક કરો — રડાર પિંગ',
-    burst: 'ટ્રક ટ્રેક થયો ◎',
-    sound: 'ping'
-  },
-  'ch-09': {
-    image: './assets/images/art-shield.jpg',
-    label: 'સ્ટોર એસેટ સુરક્ષા કવચ',
-    hint: 'ક્લિક કરો — સુરક્ષા ચકાસો',
-    burst: '100% સુરક્ષિત ★',
-    sound: 'success'
-  }
+  intro: { image: './assets/icons/icon.svg', label: 'Introduction · Escape the System', hint: 'Tap for sound', burst: 'The Journey Begins', sound: 'success' },
+  'ch-01': { image: './assets/icons/icon.svg', label: 'Chapter 1 · What Is Education', hint: 'Tap for sound', burst: 'Ignition Switch', sound: 'ping' },
+  'ch-02': { image: './assets/icons/icon.svg', label: 'Chapter 2 · What Are Skills', hint: 'Tap for sound', burst: 'Competence & Craft', sound: 'stamp' },
+  'ch-03': { image: './assets/icons/icon.svg', label: 'Chapter 3 · What Is a Job', hint: 'Tap for sound', burst: 'Platform, Not Cage', sound: 'honk' },
+  'ch-04': { image: './assets/icons/icon.svg', label: 'Chapter 4 · How to Get a Job?', hint: 'Tap for sound', burst: 'Select Yourself', sound: 'ping' },
+  'ch-05': { image: './assets/icons/icon.svg', label: 'Chapter 5 · Facing an Interview', hint: 'Tap for sound', burst: 'Poise Under Pressure', sound: 'ping' },
+  'ch-06': { image: './assets/icons/icon.svg', label: 'Chapter 6 · Interviewer Psychology', hint: 'Tap for sound', burst: 'Lowest Regret Choice', sound: 'stamp' },
+  'ch-07': { image: './assets/icons/icon.svg', label: 'Chapter 7 · Avoid Rejection', hint: 'Tap for sound', burst: 'Behavioral X-Ray', sound: 'ping' },
+  'ch-08': { image: './assets/icons/icon.svg', label: 'Chapter 8 · Dark Psychology', hint: 'Tap for sound', burst: 'Controlled Force', sound: 'horn' },
+  'ch-09': { image: './assets/icons/icon.svg', label: 'Chapter 9 · Salary Negotiation', hint: 'Tap for sound', burst: 'Reset the Anchor', sound: 'success' },
+  'ch-10': { image: './assets/icons/icon.svg', label: 'Chapter 10 · After Getting a Job?', hint: 'Tap for sound', burst: 'Salary Is Fuel', sound: 'stamp' },
+  'ch-11': { image: './assets/icons/icon.svg', label: 'Chapter 11 · Career Pivot', hint: 'Tap for sound', burst: 'Design Your Evolution', sound: 'horn' },
+  'ch-12': { image: './assets/icons/icon.svg', label: 'Conclusion & Closing Notes', hint: 'Tap for sound', burst: 'Hold the Pen', sound: 'success' }
 };
 
 function playSceneSound(kind) {
@@ -97,6 +41,7 @@ export function setClayTheme() {
 
 export function renderClayPlaceholder(sceneKey, heroMode = false) {
   const meta = CLAY_SCENES[sceneKey] || CLAY_SCENES.intro;
+  const localized = getUi(state.lang).clay?.[sceneKey] || meta;
 
   return `
     <figure
@@ -104,16 +49,16 @@ export function renderClayPlaceholder(sceneKey, heroMode = false) {
       data-clay-host="${sceneKey}"
       data-clay-hero="${heroMode ? '1' : '0'}"
       data-clay-sound="${meta.sound}"
-      data-clay-burst="${meta.burst}"
+      data-clay-burst="${localized.burst}"
       role="button"
       tabindex="0"
-      aria-label="${meta.label} — ${meta.hint}"
+      aria-label="${localized.label} — ${localized.hint}"
     >
       <div class="editorial-plate-frame">
         <div class="editorial-plate-tilt">
           <img
             src="${meta.image}"
-            alt="${meta.label}"
+            alt="${localized.label}"
             class="editorial-plate-img"
             loading="eager"
             decoding="async"
@@ -123,8 +68,8 @@ export function renderClayPlaceholder(sceneKey, heroMode = false) {
         </div>
       </div>
       <figcaption class="editorial-plate-caption">
-        <span class="editorial-plate-title">${meta.label}</span>
-        <span class="editorial-plate-hint">${meta.hint}</span>
+        <span class="editorial-plate-title">${localized.label}</span>
+        <span class="editorial-plate-hint">${localized.hint}</span>
       </figcaption>
     </figure>
   `;

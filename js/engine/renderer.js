@@ -1,5 +1,5 @@
-import { CHAPTERS } from '../../content/book-index.js';
-import { BOOK_CONFIG } from '../core/config.js';
+import { getChapters } from '../../content/book-index.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { state, toggleChapterDone } from '../core/state.js';
 import { playClick, playSuccess } from '../core/sound.js';
@@ -12,45 +12,40 @@ import { renderSliderCalc, bindSliderCalcs } from '../widgets/sliderCalc.js';
 import { renderChecklist, bindChecklists } from '../widgets/checklist.js';
 import { renderMatrix, bindMatrices, renderEmailDraft, bindEmailDrafts } from '../widgets/matrix.js';
 import { renderQuiz, bindQuizzes } from '../widgets/quiz.js';
-import { renderClayPlaceholder, bindClayStage } from './clayPopup.js';
+import { renderInfographic } from '../widgets/infographic.js';
 
-export function buildAllPages() {
+export function buildAllPages(lang = state.lang) {
   const pages = [];
+  const chapters = getChapters(lang);
 
-  // Page 0: Intro & Overview (Left half of TOC spread)
-  pages.push({
-    kind: 'toc-intro',
-    chapterId: null,
-    headerTitle: BOOK_CONFIG.brand,
-    pageNum: 1
-  });
-
-  // Page 1: Interactive Table of Contents (Right half of TOC spread)
-  pages.push({
-    kind: 'toc-list',
-    chapterId: null,
-    headerTitle: 'અનુક્રમણિકા',
-    pageNum: 2
-  });
-
-  CHAPTERS.forEach((ch) => {
-    pages.push({
-      kind: 'chapter-side',
-      chapter: ch,
-      chapterId: ch.id,
-      side: ch.leftPage,
-      isRightSide: false,
-      headerTitle: `પ્રકરણ ${ch.number} · ${ch.title}`,
-      pageNum: pages.length + 1
-    });
-    pages.push({
-      kind: 'chapter-side',
-      chapter: ch,
-      chapterId: ch.id,
-      side: ch.rightPage,
-      isRightSide: true,
-      headerTitle: ch.title,
-      pageNum: pages.length + 1
+  chapters.forEach((ch) => {
+    const spreads = ch.spreads || [{ leftPage: ch.leftPage, rightPage: ch.rightPage }];
+    const baseLabel = ch.id === 'intro' || ch.isClosing
+      ? ch.title
+      : `${t(lang, 'chapterLabel', { num: ch.number })} · ${ch.title}`;
+    spreads.forEach((sp, sIdx) => {
+      pages.push({
+        kind: 'chapter-side',
+        chapter: ch,
+        chapterId: ch.id,
+        side: sp.leftPage,
+        isRightSide: false,
+        isFirstSpread: sIdx === 0,
+        isLastSpread: sIdx === spreads.length - 1,
+        headerTitle: baseLabel,
+        pageNum: pages.length + 1
+      });
+      pages.push({
+        kind: 'chapter-side',
+        chapter: ch,
+        chapterId: ch.id,
+        side: sp.rightPage,
+        isRightSide: true,
+        isFirstSpread: sIdx === 0,
+        isLastSpread: sIdx === spreads.length - 1,
+        headerTitle: ch.title,
+        pageNum: pages.length + 1
+      });
     });
   });
 
@@ -64,6 +59,8 @@ function renderBlock(block, id, blocksMap) {
       return `<h3 class="ch-section-title">${decorateGlossary(block.text)}</h3>`;
     case 'paragraph':
       return `<p class="ch-lead">${decorateGlossary(block.text)}</p>`;
+    case 'closingLine':
+      return `<p class="ch-closing"><strong><em>${decorateGlossary(block.text)}</em></strong></p>`;
     case 'list':
       return `<ul class="ch-list">${block.items.map((item) => `<li>${decorateGlossary(item)}</li>`).join('')}</ul>`;
     case 'rule':
@@ -91,6 +88,8 @@ function renderBlock(block, id, blocksMap) {
       return renderEmailDraft(block, id);
     case 'quiz':
       return renderQuiz(block, id);
+    case 'infographic':
+      return renderInfographic(block, id);
     case 'timelineCards':
       return `
         <div class="timeline-grid">
@@ -113,67 +112,19 @@ function renderBlock(block, id, blocksMap) {
 export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) {
   const blocksMap = {};
 
+  const lang = state.lang;
+  const chapters = getChapters(lang);
+
   if (page.kind === 'toc-intro') {
     const doneCount = state.completedChapters.length;
-    const total = CHAPTERS.length;
+    const total = Math.max(1, chapters.length);
     const pct = Math.round((doneCount / total) * 100);
     return {
       blocksMap,
       html: `
-        <div class="ch-kicker">પુસ્તક પરિચય</div>
-        <h2 class="ch-title">${BOOK_CONFIG.title}</h2>
-        <p class="ch-lead">${BOOK_CONFIG.subtitle}</p>
-        ${renderClayPlaceholder('intro', false)}
-
-        <div class="rule-box is-info">
-          <span class="rule-box-label">આ 3D પુસ્તક કેવી રીતે વાપરશો?</span>
-          <ul class="ch-list" style="margin-bottom:0;">
-            <li>ડેસ્કટોપ પર તીર કી (← / →) અથવા પેજનો ખૂણો ક્લિક કરીને પાનું ફેરવો.</li>
-            <li>મોબાઇલ પર આંગળીથી ડાબે-જમણે સ્વાઇપ કરો.</li>
-            <li>તૂટક રેખાવાળા શબ્દો (દા.ત. [[awb]] કે [[sku]]) પર ક્લિક કરી સરળ અર્થ જાણો.</li>
-            <li>ચિત્રોના નંબરો, સ્લાઇડર્સ, ફ્લિપ-કાર્ડ્સ અને ચેકલિસ્ટ સાથે જાતે પ્રેક્ટિસ કરો.</li>
-          </ul>
-        </div>
-
-        <div class="calc-box">
-          <div class="calc-slider-label">
-            <span>તમારી વાંચન પ્રગતિ</span>
-            <span class="tabular">${doneCount} / ${total} પ્રકરણ (${pct}%)</span>
-          </div>
-          <div class="checklist-meter" style="margin-bottom:0;">
-            <div class="checklist-meter-fill" style="width:${pct}%"></div>
-          </div>
-          <div style="font-size:0.8rem; color:var(--ink-muted);">
-            તમારા બુકમાર્ક્સ, નોટ્સ અને ચેકલિસ્ટ તમારા ડિવાઇસ પર ઓફલાઇન સચવાય છે.
-          </div>
-        </div>
-      `
-    };
-  }
-
-  if (page.kind === 'toc-list') {
-    const rows = CHAPTERS.map((ch, idx) => {
-      const done = state.completedChapters.includes(ch.id);
-      return `
-        <button type="button" class="toc-item" data-jump-chapter="${idx}">
-          <span class="toc-item-left">
-            <span class="toc-num tabular">${ch.number}</span>
-            <span class="toc-text">
-              <span class="toc-title">${ch.title}</span>
-              <span class="toc-sub">${ch.subtitle}</span>
-            </span>
-          </span>
-          <span class="toc-meta ${done ? 'is-done' : ''}">${done ? '✓ પૂર્ણ' : `પૃ. ${idx * 2 + 3}`}</span>
-        </button>
-      `;
-    }).join('');
-
-    return {
-      blocksMap,
-      html: `
-        <div class="ch-kicker">સીધા પ્રકરણ પર જાઓ</div>
-        <h2 class="ch-title">અનુક્રમણિકા (9 પ્રકરણો)</h2>
-        <div class="toc-list">${rows}</div>
+        <div class="ch-kicker">${t(lang, 'introKicker')}</div>
+        <h2 class="ch-title">${t(lang, 'title')}</h2>
+        <p class="ch-lead">${t(lang, 'subtitle')}</p>
       `
     };
   }
@@ -185,13 +136,16 @@ export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) 
     .join('');
 
   let doneBar = '';
-  if (page.isRightSide) {
+  if (page.isRightSide && page.isLastSpread !== false) {
     const isDone = state.completedChapters.includes(page.chapterId);
+    const sectionTag = page.chapter.id === 'intro' || page.chapter.isClosing
+      ? page.chapter.title
+      : t(lang, 'chapterLabel', { num: page.chapter.number });
     doneBar = `
       <div class="chapter-done-bar">
-        <span style="font-size:0.82rem; color:var(--ink-muted);">પ્રકરણ ${page.chapter.number}</span>
+        <span style="font-size:0.82rem; color:var(--ink-muted);">${sectionTag}</span>
         <button type="button" class="${isDone ? 'btn-secondary' : 'btn-primary'} btn-compact" data-mark-done="${page.chapterId}">
-          ${isDone ? `${icon('check', 15)} પૂર્ણ થયું` : 'પ્રકરણ પૂર્ણ કરો'}
+          ${isDone ? `${icon('check', 15)} ${t(lang, 'completed')}` : t(lang, 'markComplete')}
         </button>
       </div>
     `;
@@ -201,8 +155,8 @@ export function renderPageInner(page, { onGoChapter, onOpenGlossary, onToast }) 
     blocksMap,
     html: `
       ${side.kicker ? `<div class="ch-kicker">${side.kicker}</div>` : ''}
-      <h2 class="ch-title">${side.title}</h2>
-      ${!page.isRightSide ? renderClayPlaceholder(page.chapterId, false) : ''}
+      ${side.title ? `<h2 class="ch-title">${side.title}</h2>` : ''}
+      ${side.subtitle ? `<p class="ch-subtitle"><em>${decorateGlossary(side.subtitle)}</em></p>` : ''}
       ${side.lead ? `<p class="ch-lead">${decorateGlossary(side.lead)}</p>` : ''}
       ${blocksHtml}
       ${doneBar}
@@ -221,7 +175,6 @@ export function bindPageInteractions(root, blocksMap, { onGoChapter, onOpenGloss
   bindMatrices(root, blocksMap, onToast);
   bindEmailDrafts(root, onToast);
   bindQuizzes(root, blocksMap);
-  bindClayStage(root);
 
   root.querySelectorAll('[data-jump-chapter]').forEach((btn) => {
     btn.addEventListener('click', () => {

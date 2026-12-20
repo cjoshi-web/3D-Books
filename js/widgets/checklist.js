@@ -1,4 +1,5 @@
 import { state, setChecklistTick } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playClick, playSuccess } from '../core/sound.js';
 
 export function renderChecklist(block, blockId) {
@@ -26,7 +27,7 @@ export function renderChecklist(block, blockId) {
       </div>
       <div class="checklist-items">${items}</div>
       <div class="completion-seal hidden" data-check-seal="${blockId}">
-        ${block.doneLabel || 'તમામ તપાસ પૂર્ણ થઈ — SOP મુજબ તૈયાર!'}
+        ${block.doneLabel || t(state.lang, 'checklistDone')}
       </div>
     </div>
   `;

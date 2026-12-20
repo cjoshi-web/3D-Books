@@ -1,3 +1,5 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playClick } from '../core/sound.js';
 
 function escapeHtml(str) {
@@ -52,7 +54,7 @@ export function renderHotspots(block, blockId) {
           <div class="hotspot-spotlight" data-spotlight="${blockId}" style="opacity:0;"></div>
           ${pins}
         </div>
-        <button type="button" class="zoom-reset-btn hidden" data-zoom-reset="${blockId}">પૂરું ચિત્ર (1×)</button>
+        <button type="button" class="zoom-reset-btn hidden" data-zoom-reset="${blockId}">${t(state.lang, 'fullImage')}</button>
         <div class="zoom-badge" data-zoom-badge="${blockId}">1×</div>
       </div>
 
@@ -60,13 +62,13 @@ export function renderHotspots(block, blockId) {
         <div class="hotspot-detail-head">
           <div class="hotspot-detail-title" data-detail-title="${blockId}">${escapeHtml(`1. ${first.title}`)}</div>
           <div class="hotspot-step-btns">
-            <button type="button" class="step-mini-btn" data-hs-prev="${blockId}" aria-label="પાછલો મુદ્દો">‹</button>
-            <button type="button" class="step-mini-btn" data-hs-next="${blockId}" aria-label="આગળનો મુદ્દો">›</button>
+            <button type="button" class="step-mini-btn" data-hs-prev="${blockId}" aria-label="${t(state.lang, 'prevPoint')}">‹</button>
+            <button type="button" class="step-mini-btn" data-hs-next="${blockId}" aria-label="${t(state.lang, 'nextPoint')}">›</button>
           </div>
         </div>
         <div data-detail-body="${blockId}">${first.body}</div>
       </div>
-      <div class="hotspot-tip">નંબર (1–${block.points.length}) પર ક્લિક કરો — ચિત્ર સીધું 2.25× નજીકથી ઝૂમ થશે!</div>
+      <div class="hotspot-tip">${t(state.lang, 'hotspotTip', { n: block.points.length })}</div>
     </div>
   `;
 }
@@ -79,7 +81,7 @@ export function bindHotspots(root, blocksMap) {
       img.style.display = 'none';
       const fallback = document.createElement('div');
       fallback.className = 'img-fallback';
-      fallback.textContent = img.dataset.fallbackLabel || 'ચિત્ર ઉપલબ્ધ નથી';
+      fallback.textContent = img.dataset.fallbackLabel || t(state.lang, 'imageUnavailable');
       parent.insertBefore(fallback, parent.firstChild);
     });
   });

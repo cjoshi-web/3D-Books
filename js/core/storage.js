@@ -3,6 +3,7 @@ import { BOOK_CONFIG } from './config.js';
 const STORAGE_KEY = `book_state_${BOOK_CONFIG.id}`;
 
 const DEFAULT_DATA = {
+  lang: 'en',
   theme: BOOK_CONFIG.defaultTheme,
   soundEnabled: BOOK_CONFIG.defaultSoundEnabled,
   fontScaleIndex: 1,

@@ -1,9 +1,11 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playClick, playSuccess } from '../core/sound.js';
 
 export function renderFlowchart(block, blockId) {
   return `
     <div class="flow-box" data-flow="${blockId}">
-      <div class="flow-trail" data-flow-trail="${blockId}">પગલું 1 — પસંદગી કરો</div>
+      <div class="flow-trail" data-flow-trail="${blockId}">${t(state.lang, 'flowStep1')}</div>
       <div class="flow-body" data-flow-body="${blockId}"></div>
     </div>
   `;
@@ -24,8 +26,8 @@ export function bindFlowcharts(root, blocksMap) {
       if (!node) return;
 
       trailEl.textContent = history.length
-        ? `માર્ગ: ${history.join(' → ')}`
-        : flow.startLabel || 'નિર્ણય માર્ગદર્શિકા — યોગ્ય વિકલ્પ પસંદ કરો';
+        ? t(state.lang, 'flowPath', { path: history.join(' → ') })
+        : flow.startLabel || t(state.lang, 'flowStartDefault');
 
       if (node.result) {
         playSuccess();
@@ -36,7 +38,7 @@ export function bindFlowcharts(root, blocksMap) {
             <div style="margin-top:4px;">${node.result}</div>
           </div>
           <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-            <button type="button" class="btn-secondary btn-compact" data-flow-reset>ફરી શરૂ કરો</button>
+            <button type="button" class="btn-secondary btn-compact" data-flow-reset>${t(state.lang, 'startOver')}</button>
           </div>
         `;
         bodyEl.querySelector('[data-flow-reset]')?.addEventListener('click', () => {

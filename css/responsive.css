@@ -18,12 +18,13 @@
   }
 
   .book-stage {
-    padding: 4px 8px 68px;
+    padding: 2px 8px 58px;
     justify-content: center;
   }
 
   .hardcover-3d {
     width: min(76vw, 310px);
+    aspect-ratio: 2.75 / 4.2;
     transform: rotateY(-8deg) rotateX(2deg);
   }
 
@@ -34,8 +35,8 @@
 
   .book-binding {
     grid-template-columns: 1fr;
-    height: calc(100dvh - 118px);
-    min-height: 460px;
+    height: calc(100dvh - 98px);
+    min-height: 540px;
     border-radius: 14px;
   }
 
@@ -113,5 +114,19 @@
 
   .calc-bar-row {
     grid-template-columns: 80px 1fr 40px;
+  }
+
+  .story-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .story-play-btn {
+    align-self: flex-end;
+  }
+
+  .popup-caption-bar {
+    gap: 10px;
+    padding: 9px 12px;
   }
 }

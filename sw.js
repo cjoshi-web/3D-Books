@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'devansh-sop-book-v11';
+const CACHE_VERSION = 'break-the-job-trap-v5';
 
 const CORE_ASSETS = [
   './',
@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   './js/core/sound.js',
   './js/core/storage.js',
   './js/core/state.js',
+  './js/core/i18n.js',
   './js/core/surprise.js',
   './js/core/pwa.js',
   './js/engine/bookEngine.js',
@@ -37,9 +38,14 @@ const CORE_ASSETS = [
   './js/widgets/glossary.js',
   './js/widgets/matrix.js',
   './js/widgets/quiz.js',
-  './js/widgets/liveScene.js',
+  './js/widgets/infographic.js',
   './content/book-index.js',
   './content/glossary-data.js',
+  './content/i18n/glossary-i18n.js',
+  './content/i18n/chapters-gujlish.js',
+  './content/i18n/gujlish-02-06.js',
+  './content/i18n/gujlish-07-12.js',
+  './content/chapters/intro.js',
   './content/chapters/chapter-01.js',
   './content/chapters/chapter-02.js',
   './content/chapters/chapter-03.js',
@@ -49,20 +55,10 @@ const CORE_ASSETS = [
   './content/chapters/chapter-07.js',
   './content/chapters/chapter-08.js',
   './content/chapters/chapter-09.js',
-  './assets/images/outbound-packing.jpg',
-  './assets/images/handover-van.jpg',
-  './assets/images/receiving-inspect.jpg',
-  './assets/images/gcc-network.jpg',
-  './assets/images/art-cover.jpg',
-  './assets/images/art-packing.jpg',
-  './assets/images/art-handover.jpg',
-  './assets/images/art-dispatch.jpg',
-  './assets/images/art-ship.jpg',
-  './assets/images/art-variance.jpg',
-  './assets/images/art-truck.jpg',
-  './assets/images/art-shuttle.jpg',
-  './assets/images/art-tracking.jpg',
-  './assets/images/art-shield.jpg',
+  './content/chapters/chapter-10.js',
+  './content/chapters/chapter-11.js',
+  './content/chapters/chapter-12.js',
+  './assets/images/cover-pdf.png',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -102,7 +98,7 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so GitHub Pages updates reflect promptly
+  // Network-first for HTML navigation so updates reflect promptly
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)

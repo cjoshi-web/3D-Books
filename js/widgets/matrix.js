@@ -1,5 +1,8 @@
+import { state } from '../core/state.js';
+import { t } from '../core/i18n.js';
 import { playClick, playSuccess } from '../core/sound.js';
 import { icon } from '../core/icons.js';
+import { decorateGlossary } from './glossary.js';
 
 export function renderMatrix(block, blockId) {
   const tabs = block.groups
@@ -23,25 +26,30 @@ export function bindMatrices(root, blocksMap, onToast) {
     if (!block) return;
     const body = wrap.querySelector(`[data-matrix-body="${id}"]`);
 
+    const isGl = state.lang === 'gujlish';
+    const actionLabel = isGl ? 'Move:' : 'Move:';
+    const reasonLabel = isGl ? 'Psychology:' : 'Why:';
+
     function renderGroup(idx) {
       const group = block.groups[idx];
       if (!group) return;
       const rows = group.rows
-        .map(
-          (r) => `
+        .map((r) => {
+          const plainCopy = String(r.to || '').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1').replace(/\[\[([^\]]+)\]\]/g, '$1');
+          return `
           <div class="matrix-row">
             <div class="matrix-row-head">
-              <span>${r.type}</span>
+              <span>${decorateGlossary(r.type)}</span>
               <span class="matrix-deadline ${r.is48 ? 'is-48' : ''}">${r.timeline}</span>
             </div>
             <div class="email-copy-row">
-              <span class="mono">To: ${r.to}</span>
-              <button type="button" class="btn-icon" style="width:30px;height:30px;" data-copy-text="${r.to}" title="ઇમેઇલ કોપી કરો" aria-label="ઇમેઇલ કોપી કરો">${icon('copy', 15)}</button>
+              <span class="mono"><strong>${actionLabel}</strong> ${decorateGlossary(r.to)}</span>
+              <button type="button" class="btn-icon" style="width:30px;height:30px;" data-copy-text="${plainCopy}" title="${t(state.lang, 'copyEmail')}" aria-label="${t(state.lang, 'copyEmail')}">${icon('copy', 15)}</button>
             </div>
-            <div style="font-size:0.78rem; color:var(--ink-secondary);"><strong>Cc:</strong> ${r.cc}</div>
+            <div style="font-size:0.78rem; color:var(--ink-secondary);"><strong>${reasonLabel}</strong> ${decorateGlossary(r.cc)}</div>
           </div>
-        `
-        )
+        `;
+        })
         .join('');
       body.innerHTML = rows;
 
@@ -52,7 +60,7 @@ export function bindMatrices(root, blocksMap, onToast) {
             navigator.clipboard.writeText(text).catch(() => {});
           }
           playSuccess();
-          onToast?.('ઇમેઇલ કોપી થઈ ગયો!');
+          onToast?.(t(state.lang, 'emailCopied'));
         });
       });
     }
@@ -60,7 +68,7 @@ export function bindMatrices(root, blocksMap, onToast) {
     wrap.querySelectorAll(`[data-matrix-tab="${id}"]`).forEach((tab) => {
       tab.addEventListener('click', () => {
         playClick();
-        wrap.querySelectorAll(`[data-matrix-tab="${id}"]`).forEach((t) => t.classList.remove('is-active'));
+        wrap.querySelectorAll(`[data-matrix-tab="${id}"]`).forEach((tabBtn) => tabBtn.classList.remove('is-active'));
         tab.classList.add('is-active');
         renderGroup(Number(tab.dataset.idx));
       });
@@ -71,18 +79,19 @@ export function bindMatrices(root, blocksMap, onToast) {
 }
 
 export function renderEmailDraft(block, blockId) {
+  const isGl = state.lang === 'gujlish';
   return `
     <div class="draft-box" data-draft="${blockId}">
       <div style="font-weight:700; font-size:0.88em;">${block.title}</div>
       <div class="draft-fields">
-        <input type="text" data-draft-field="ref" placeholder="Transfer Ref (દા.ત. TR-4021)" value="TR-4021" />
-        <input type="text" data-draft-field="date" placeholder="Collection Date" value="2026-12-18" />
-        <input type="text" data-draft-field="cartons" placeholder="Carton Count" value="6" />
-        <input type="text" data-draft-field="store" placeholder="Origin / Dest Store" value="Store A → Store B" />
+        <input type="text" data-draft-field="role" placeholder="${t(state.lang, 'draftRefPlaceholder')}" value="${isGl ? 'Senior Analyst' : 'Senior Analyst'}" />
+        <input type="text" data-draft-field="anchor" placeholder="${isGl ? 'Employer Low Anchor' : 'Their Low Anchor'}" value="${isGl ? '10L/yr budget' : '$75k budget'}" />
+        <input type="text" data-draft-field="range" placeholder="${isGl ? 'Your Researched Range' : 'Your Researched Range'}" value="${isGl ? '13L – 15L/yr' : '$92k – $105k'}" />
+        <input type="text" data-draft-field="perk" placeholder="${isGl ? 'Total Opportunity Lever' : 'Total Opportunity Lever'}" value="${isGl ? '6-month review + bonus' : '6-month review + hybrid flexibility'}" />
       </div>
       <div class="draft-preview" data-draft-preview></div>
       <div style="display:flex; justify-content:flex-end;">
-        <button type="button" class="btn-secondary btn-compact" data-draft-copy>${icon('copy', 15)} ડ્રાફ્ટ કોપી કરો</button>
+        <button type="button" class="btn-secondary btn-compact" data-draft-copy>${icon('copy', 15)} ${t(state.lang, 'copyDraft')}</button>
       </div>
     </div>
   `;
@@ -98,7 +107,16 @@ export function bindEmailDrafts(root, onToast) {
     });
 
     function buildText() {
-      return `To: OmanLogistics@apparelgroup.com\nSubject: Escalation - Undelivered Shipment (${fields.ref.value})\n\nDear Team,\n\nPlease note the shipment below has exceeded the agreed delivery schedule:\n- Transfer Reference: ${fields.ref.value}\n- Collection Date: ${fields.date.value}\n- Carton Count: ${fields.cartons.value}\n- Route: ${fields.store.value}\n\nKindly advise the updated delivery schedule.\n\nRegards,\nStore Management`;
+      const role = fields.role?.value || 'this role';
+      const anchor = fields.anchor?.value || 'initial range';
+      const range = fields.range?.value || 'researched market range';
+      const perk = fields.perk?.value || 'performance bonus & appraisal review';
+
+      if (state.lang === 'gujlish') {
+        return `[1. Early Timing Reset — ${role}]\n"Hu pahela ${role} ni responsibilities ane expectations samjva mangu chu jethi aapne ek fair number par pahonchi shakiye."\n\n[2. Low Anchor (${anchor}) + Range Move]\n"Aa role na scope ane market value ne dhyan ma rakhine maru researched range ${range} aaspas che." -> (Pachi SHANT raho — Silence upyog karo)\n\n[3. Budget Excuse Counter + Total Opportunity]\n"Jo ${role} no scope mari growth ane contribution sathe match thashe to aapne ${perk} sathe mutually beneficial structure jarur banavi shakiye."`;
+      }
+
+      return `[1. Early Timing Reset — ${role}]\n"I’d prefer to understand the responsibilities and expectations for the ${role} position before we arrive at a fair number."\n\n[2. Counter Low Anchor (${anchor}) With a Researched Range]\n"Based on the scope and market benchmarks for this contribution, my researched range is ${range}." -> (STOP talking & hold Strategic Silence)\n\n[3. Budget Constraint Counter + Total Opportunity]\n"If the role’s scope aligns with my responsibilities and growth path, I’m sure we can find a mutually beneficial structure—such as ${perk}."`;
     }
 
     function update() {
@@ -110,7 +128,7 @@ export function bindEmailDrafts(root, onToast) {
         navigator.clipboard.writeText(buildText()).catch(() => {});
       }
       playSuccess();
-      onToast?.('એસ્કેલેશન ઇમેઇલ ડ્રાફ્ટ કોપી થયો!');
+      onToast?.(t(state.lang, 'draftCopied'));
     });
 
     update();
